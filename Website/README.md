@@ -18,7 +18,7 @@ The centrepiece is **the DS Concept House**: an original three-level home modell
 | `about.html` | History since 2001, ethos, the principal architect, three disciplines, six core values, the DSW Group |
 | `services.html` | Three disciplines, six service chapters with a sticky image, the four-step process |
 | `speciality.html` | Interactive Vaastu grid, four styles, material library, clickable anatomy of a modular kitchen, turnkey woodwork |
-| `portfolio.html` | Filterable selected work, the Private Residence feature, nine sectors, notes on all 36 client projects (filterable by sector), gallery with lightbox |
+| `portfolio.html` | Filterable selected work, the Private Residence feature, nine sectors, notes on every client project (filterable by sector), gallery with lightbox |
 | `explore.html` | The full 3D experience, a how-to guide and a floor-by-floor description |
 | `contact.html` | Office line, email, studio address and map; a brief builder with a live massing model that writes the brief into an email; FAQ |
 | `work/private-residence.html` | Case study: drawing-to-render slider, floor-plan explorer with room sizes, elevation material call-outs |

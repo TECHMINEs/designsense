@@ -12,7 +12,7 @@ function webglOK() {
 async function fallback(el) {
   const img = el.dataset.fallback || 'assets/x3d-fallback.jpg';
   let rooms = [];
-  try { rooms = (await import('./house.js')).ROOMS; } catch (e) { /* list stays empty */ }
+  try { rooms = (await import('./rooms.js')).ROOMS; } catch (e) { /* list stays empty */ }
   el.classList.add('x3d-fallback');
   el.innerHTML = `<figure class="x3d-still"><img src="${img}" alt="The DS Concept House, an original three-level home with a marble frame, teak louvres and a pergola terrace"><figcaption>Interactive 3D isn't available in this browser, so here is a still of the model.</figcaption></figure>` +
     (el.dataset.x3d === 'full' && rooms.length ? `<ul class="x3d-roomlist">${rooms.map((r) => `<li><strong>${r[1]}</strong><span>${r[5]}</span></li>`).join('')}</ul>` : '');

@@ -6,7 +6,7 @@ The course project folder for the D.S. Design Sense LLP website (due 08 Dec 2026
 |---|---|
 | `Website/` | The finished static site: serve this folder. See `Website/README.md`. |
 | `src/pages/` | Page bodies the site is generated from |
-| `build.py` | Wraps the bodies in the shared banner, menus and footer; holds the 36 client projects and nine sectors; checks links and banned text |
+| `build.py` | Wraps the bodies in the shared banner, menus and footer; holds the client projects and nine sectors; checks links and banned text |
 | `src/clients.json` | The client photo list used by the project galleries |
 
 The assignment write-up and the raw source material are kept locally and are not part of this repository.

@@ -1,15 +1,9 @@
 /* ================================================================
-   D.S. Design Sense LLP - site behaviour (v4)
+   D.S. Design Sense LLP - site behaviour
    Vanilla JavaScript + GSAP/ScrollTrigger (animation) + Lenis
    (smooth scrolling). Every feature is its own small function and
    checks that its markup exists before doing anything.
    ================================================================ */
-
-const SITE = {
-  email: "info@designsense.co.in",
-  phone: "+91 129 419 9722",
-  formspreeId: ""                // optional: paste a Formspree form ID to receive briefs without the email app
-};
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]static\b/.test(location.search);
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -22,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (hasGSAP) gsap.registerPlugin(ScrollTrigger);
   setupSmoothScroll();
   setupPageTransitions();
+  setupTheme();
   setupMasthead();
   setupMenu();
   setupCursor();
@@ -54,13 +49,12 @@ document.addEventListener("DOMContentLoaded", () => {
   setupGallery();
   setupFilters();
   setupMandala();
-  setupBuilder();
 });
 
 /* ---------------- Smooth scrolling ---------------- */
 function setupSmoothScroll() {
   if (reduceMotion || typeof window.Lenis === "undefined") return;
-  lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+  lenis = new Lenis({ duration: 1.35, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, wheelMultiplier: 1.0, touchMultiplier: 1.8 });
   if (hasGSAP) {
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
@@ -82,70 +76,91 @@ function setupSmoothScroll() {
   });
 }
 
-/* ---------------- Preloader (home page, once per visit) ---------------- */
+/* ---------------- Preloader: home page, first visit of the session, about a second ---------------- */
 function setupPreloader() {
   const loader = document.querySelector(".loader");
   if (!loader) return Promise.resolve();
-
   let seen = false;
   try { seen = sessionStorage.getItem("ds-intro") === "1"; } catch (e) { /* storage blocked */ }
-  if (seen || reduceMotion || !hasGSAP) {
-    loader.remove();
-    return Promise.resolve();
-  }
-  try { sessionStorage.setItem("ds-intro", "1"); } catch (e) { /* ignore */ }
-  if (lenis) lenis.stop();
-
+  if (seen || reduceMotion || !hasGSAP) { loader.remove(); return Promise.resolve(); }
+  try { sessionStorage.setItem("ds-intro", "1"); } catch (e) { /* storage blocked */ }
   return new Promise((resolve) => {
-    const count = loader.querySelector(".loader-count b");
-    const counter = { v: 0 };
-    const tl = gsap.timeline({
-      onComplete: () => {
-        loader.remove();
-        if (lenis) lenis.start();
-        resolve();
-      }
-    });
-    tl.to(".loader-logo", { clipPath: "inset(0 0% 0 0)", duration: 1.5, ease: "power2.inOut" }, 0)
-      .to(".loader-bar i", { scaleX: 1, duration: 1.6, ease: "power2.inOut" }, 0)
-      .to(counter, { v: 100, duration: 1.6, ease: "power2.inOut", onUpdate: () => { count.textContent = String(Math.round(counter.v)).padStart(3, "0"); } }, 0)
-      .to(".loader-inner", { y: -30, opacity: 0, duration: 0.55, ease: "power3.in" }, 1.8)
-      .to(loader, { clipPath: "inset(0 0 100% 0)", duration: 0.9, ease: "expo.inOut" }, 2.05);
+    let finished = false;
+    const done = () => { if (finished) return; finished = true; loader.remove(); resolve(); };
+    const count = loader.querySelector(".loader-count b"), c = { v: 0 };
+    gsap.timeline({ onComplete: done })
+      .to(".loader-logo", { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "power2.inOut" }, 0)
+      .to(".loader-bar i", { scaleX: 1, duration: 0.85, ease: "power2.inOut" }, 0)
+      .to(c, { v: 100, duration: 0.85, ease: "power2.inOut", onUpdate: () => { count.textContent = String(Math.round(c.v)).padStart(3, "0"); } }, 0)
+      .to(".loader-inner", { y: -20, opacity: 0, duration: 0.3, ease: "power2.in" }, 0.9)
+      .to(loader, { clipPath: "inset(0 0 100% 0)", duration: 0.55, ease: "expo.inOut" }, 1.0);
+    setTimeout(done, 2600);
   });
 }
 
-/* ---------------- Page transitions ---------------- */
+/* ---------------- Page transitions: a quick wipe, with the next page prefetched on hover ---------------- */
 function setupPageTransitions() {
   const wipe = document.querySelector(".wipe");
-  if (!wipe || reduceMotion || !hasGSAP) return;
+  if (!wipe || !hasGSAP || reduceMotion) return;
   const bars = wipe.querySelectorAll("i");
-
-  // Arriving: bars drop away
   let arriving = false;
   try { arriving = sessionStorage.getItem("ds-wipe") === "1"; sessionStorage.removeItem("ds-wipe"); } catch (e) { /* storage blocked */ }
   if (arriving) {
     gsap.set(bars, { scaleY: 1, transformOrigin: "bottom" });
-    gsap.to(bars, { scaleY: 0, duration: 0.7, ease: "expo.inOut", stagger: 0.05, delay: 0.05 });
+    gsap.to(bars, { scaleY: 0, duration: 0.5, ease: "expo.out", stagger: 0.04, delay: 0.02 });
   }
-
-  // Leaving: bars rise, then navigate
-  document.querySelectorAll("a[href]").forEach((a) => {
-    const url = new URL(a.href, location.href);
-    const internal = url.origin === location.origin && /\.html$|\/$/.test(url.pathname) && !a.hasAttribute("download") && a.target !== "_blank";
-    if (!internal || (url.pathname === location.pathname && url.hash)) return;
-    a.addEventListener("click", (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      try { sessionStorage.setItem("ds-wipe", "1"); } catch (err) { /* ignore */ }
-      gsap.set(bars, { transformOrigin: "top" });
-      gsap.fromTo(bars, { scaleY: 0, transformOrigin: "bottom" }, {
-        scaleY: 1, duration: 0.6, ease: "expo.inOut", stagger: 0.05,
-        onComplete: () => { location.href = a.href; }
-      });
-    });
+  const internal = (a) => {
+    const u = new URL(a.href, location.href);
+    const samePageHash = u.pathname === location.pathname && u.hash;
+    return u.origin === location.origin && /\.html$|\/$/.test(u.pathname) && !a.hasAttribute("download") && a.target !== "_blank" && !samePageHash ? u : null;
+  };
+  const seen = new Set();
+  const prefetch = (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    const u = a && internal(a);
+    if (!u || seen.has(u.pathname)) return;
+    seen.add(u.pathname);
+    document.head.appendChild(Object.assign(document.createElement("link"), { rel: "prefetch", href: u.href }));
+  };
+  document.addEventListener("pointerover", prefetch, { passive: true });
+  document.addEventListener("touchstart", prefetch, { passive: true });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const u = internal(a);
+    if (!u || u.href === location.href) return;
+    e.preventDefault();
+    try { sessionStorage.setItem("ds-wipe", "1"); } catch (err) { /* storage blocked */ }
+    const go = () => { location.href = u.href; };
+    gsap.fromTo(bars, { scaleY: 0, transformOrigin: "bottom" }, { scaleY: 1, duration: 0.36, ease: "expo.in", stagger: 0.03, onComplete: go });
+    setTimeout(go, 700);
   });
-  // Back/forward cache: make sure the wipe isn't stuck covering the page
   window.addEventListener("pageshow", (e) => { if (e.persisted) gsap.set(bars, { scaleY: 0 }); });
+}
+
+/* ---------------- Day and night ---------------- */
+function setupTheme() {
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll("[data-theme-toggle]");
+  const sync = () => {
+    const dark = root.dataset.theme === "dark";
+    buttons.forEach((b) => {
+      b.setAttribute("aria-pressed", String(dark));
+      b.setAttribute("aria-label", dark ? "Switch to day mode" : "Switch to night mode");
+      b.dataset.cursor = dark ? "Day" : "Night";
+    });
+  };
+  const flip = () => {
+    const dark = root.dataset.theme !== "dark";
+    if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
+    try { localStorage.setItem("ds-theme", dark ? "dark" : "light"); } catch (e) { /* storage blocked */ }
+    sync();
+  };
+  buttons.forEach((b) => b.addEventListener("click", () => {
+    if (document.startViewTransition && !reduceMotion) document.startViewTransition(flip);
+    else flip();
+  }));
+  sync();
 }
 
 /* ---------------- Masthead + compact bar ---------------- */
@@ -163,6 +178,16 @@ function setupMasthead() {
   window.addEventListener("scroll", update, { passive: true });
 }
 
+/* ---------------- Focus trap helper for modal overlays ---------------- */
+function trapFocus(container, e) {
+  if (e.key !== "Tab") return;
+  const focusables = [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+  if (!focusables.length) return;
+  const first = focusables[0], last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
 /* ---------------- Full-screen menu ---------------- */
 function setupMenu() {
   const menu = document.querySelector(".menu");
@@ -174,6 +199,7 @@ function setupMenu() {
     last = document.activeElement;
     menu.classList.add("is-open");
     menu.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
     openers.forEach((b) => b.setAttribute("aria-expanded", "true"));
     if (lenis) lenis.stop();
     closer.focus();
@@ -181,13 +207,18 @@ function setupMenu() {
   const close = () => {
     menu.classList.remove("is-open");
     menu.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
     openers.forEach((b) => b.setAttribute("aria-expanded", "false"));
     if (lenis) lenis.start();
     if (last) last.focus();
   };
   openers.forEach((b) => b.addEventListener("click", open));
   closer.addEventListener("click", close);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("is-open")) close(); });
+  document.addEventListener("keydown", (e) => {
+    if (!menu.classList.contains("is-open")) return;
+    if (e.key === "Escape") close();
+    else trapFocus(menu, e);
+  });
 }
 
 /* ---------------- Drafting-crosshair cursor ---------------- */
@@ -213,9 +244,18 @@ function setupCursor() {
   document.addEventListener("pointerover", (e) => {
     const t = e.target.closest("a, button, [data-cursor], input[type=range], label");
     const named = e.target.closest("[data-cursor]");
-    cursor.classList.toggle("is-link", !!t);
-    cursor.classList.toggle("has-label", !!named);
-    label.textContent = named ? named.dataset.cursor : "";
+    let text = named ? named.dataset.cursor : "";
+    if (!text && t) {
+      const href = t.getAttribute && t.getAttribute("href");
+      if (href && href.startsWith("tel:")) text = "Call";
+      else if (href && href.startsWith("mailto:")) text = "Write";
+      else if (href && (t.target === "_blank" || /^https?:/.test(href))) text = "Visit ↗";
+      else if (t.matches && t.matches("input[type=range]")) text = "Slide";
+    }
+    if (!text && e.target.closest(".x3d canvas")) text = "Orbit";
+    cursor.classList.toggle("is-link", !!t || text === "Orbit");
+    cursor.classList.toggle("has-label", !!text);
+    label.textContent = text;
     cursor.classList.toggle("on-dark", !!e.target.closest(".night, .cta-big, .menu, .lightbox, .hero3d"));
   });
   document.addEventListener("pointerleave", () => cursor.style.opacity = "0");
@@ -314,24 +354,37 @@ function setupStatement() {
   });
 }
 
-/* ---------------- Marquee (speeds up with scroll velocity) ---------------- */
+/* ---------------- Marquee (speeds up with scroll velocity, gated when offscreen) ---------------- */
 function setupMarquee() {
   document.querySelectorAll(".marquee").forEach((m) => {
     const track = m.querySelector(".marquee-track");
     if (!track) return;
-    track.appendChild(track.firstElementChild.cloneNode(true));
+    const first = track.firstElementChild;
+    track.appendChild(first.cloneNode(true));
     if (reduceMotion) return;
-    let x = 0, speed = 0.6, boost = 0, dir = -1;
-    if (lenis) lenis.on("scroll", (e) => { boost = Math.min(Math.abs(e.velocity) * 0.25, 14); dir = e.direction === -1 ? 1 : -1; });
-    (function loop() {
-      const w = track.firstElementChild.offsetWidth;
-      x += (speed + boost) * dir;
-      boost *= 0.92;
+    let x = 0, w = first.offsetWidth || 1, speed = 36, boost = 0, dir = -1, visible = true, lastT = performance.now(), raf = 0;
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(() => { w = first.offsetWidth || 1; }).observe(first);
+    }
+    if (lenis) lenis.on("scroll", (e) => { boost = Math.min(Math.abs(e.velocity) * 14, 700); dir = e.direction === -1 ? 1 : -1; });
+    const tick = (now) => {
+      raf = 0;
+      if (!visible || document.hidden) return;
+      const dt = Math.min((now - lastT) / 1000, 0.05);
+      lastT = now;
+      x += (speed + boost) * dir * dt;
+      boost *= Math.pow(0.92, dt * 60);
       if (x <= -w) x += w;
       if (x > 0) x -= w;
       track.style.transform = `translate3d(${x}px,0,0)`;
-      requestAnimationFrame(loop);
-    })();
+      raf = requestAnimationFrame(tick);
+    };
+    const start = () => { if (!raf && visible && !document.hidden) { lastT = performance.now(); raf = requestAnimationFrame(tick); } };
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) start(); }, { rootMargin: "120px" }).observe(m);
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
+    start();
   });
 }
 
@@ -584,7 +637,9 @@ function setupPlanExplorers() {
           gsap.to(canvas, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" });
         } });
       } else {
-        img.src = img.src.replace(/plan-\w+\.png/, `plan-${floor}.png`); render();
+        img.src = img.src.replace(/plan-\w+\.png/, `plan-${floor}.png`);
+        img.alt = `${floorNames[floor]} plan of Private Residence`;
+        render();
       }
     }));
     render();
@@ -629,8 +684,15 @@ function setupCompare() {
     // Render view switcher (front / side / corner)
     const views = document.querySelectorAll(`[data-compare-view="${c.id}"]`);
     views.forEach((btn) => btn.addEventListener("click", () => {
-      c.querySelector(".top").src = btn.dataset.render;
-      c.querySelector(".under").src = btn.dataset.sketch;
+      const label = btn.textContent.trim();
+      const top = c.querySelector(".top"), under = c.querySelector(".under");
+      const md = btn.dataset.render.replace(/(\.\w+)$/, "-md$1");
+      top.srcset = `${md} 900w, ${btn.dataset.render} 1600w`;
+      top.src = btn.dataset.render;
+      under.removeAttribute("srcset");
+      under.src = btn.dataset.sketch;
+      top.alt = `Render of Private Residence — ${label} view`;
+      under.alt = `Pencil drawing of Private Residence — ${label} view`;
       views.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
     }));
     // Gentle hint animation the first time it scrolls into view
@@ -744,314 +806,6 @@ function setupGallery() {
 }
 
 /* ---------------- Contact: floor-by-floor planner + room-by-room 3D massing ---------------- */
-function setupBuilder() {
-  const form = document.getElementById("briefForm");
-  if (!form) return;
-  const ROOM = {
-    master:  { label: "Master bedroom", area: 260, color: "#c9a98f", bath: 1, vaastu: "South-west" },
-    bedroom: { label: "Bedroom", area: 180, color: "#dcc4ae", bath: 1 },
-    guest:   { label: "Guest room", area: 170, color: "#e6d3bf", bath: 1, vaastu: "North-west" },
-    living:  { label: "Living room", area: 300, color: "#b6c3c9", vaastu: "North or east" },
-    drawing: { label: "Drawing room", area: 220, color: "#c9d2d5" },
-    lounge:  { label: "Family lounge", area: 220, color: "#a7b8bf" },
-    dining:  { label: "Dining", area: 160, color: "#d8ccb4", vaastu: "West" },
-    kitchen: { label: "Kitchen", area: 140, color: "#e3b8a2", vaastu: "South-east" },
-    puja:    { label: "Puja room", area: 50, color: "#e9c76f", vaastu: "North-east" },
-    study:   { label: "Study", area: 110, color: "#c7c0da" },
-    theatre: { label: "Home theatre", area: 260, color: "#9d7792" },
-    gym:     { label: "Gym", area: 180, color: "#a9b998" },
-    staff:   { label: "Staff room", area: 90, color: "#d6d1c9", bath: 1 },
-    store:   { label: "Store", area: 50, color: "#cec8bf" },
-    balcony: { label: "Balcony", area: 70, color: "#bcd3ab" },
-    garden:  { label: "Terrace garden", area: 250, color: "#97bd80" },
-    parking: { label: "Parking", area: 300, color: "#bebbb6" }
-  };
-  const KEYS = Object.keys(ROOM);
-  const FLOOR_NAMES = ["Ground", "First", "Second", "Third", "Fourth"];
-  const PRESETS = {
-    family: [{ living: 1, drawing: 1, dining: 1, kitchen: 1, master: 1, puja: 1, parking: 1 }, { master: 1, bedroom: 2, lounge: 1, balcony: 1 }, { bedroom: 1, theatre: 1, garden: 1 }, { bedroom: 2, lounge: 1 }, { gym: 1, garden: 1 }],
-    joint:  [{ living: 1, drawing: 1, dining: 1, kitchen: 1, master: 1, guest: 1, puja: 1, parking: 1, staff: 1 }, { master: 1, bedroom: 2, lounge: 1, kitchen: 1, balcony: 1 }, { master: 1, bedroom: 2, lounge: 1, balcony: 1 }, { bedroom: 2, study: 1, garden: 1 }, { gym: 1, garden: 1 }],
-    luxury: [{ living: 1, drawing: 1, dining: 1, kitchen: 1, guest: 1, puja: 1, parking: 1, staff: 1, store: 1 }, { master: 1, bedroom: 2, lounge: 1, study: 1, balcony: 1 }, { theatre: 1, gym: 1, garden: 1, bedroom: 1 }, { bedroom: 2, lounge: 1, balcony: 1 }, { garden: 1, lounge: 1 }],
-    basement: { theatre: 1, gym: 1, store: 1, parking: 1 }
-  };
-  const scene = form.closest(".builder").querySelector(".model-scene");
-  const model = form.closest(".builder").querySelector(".model");
-  const $ = (sel) => form.closest(".builder").querySelector(sel);
-  const tabsEl = $(".pl-tabs"), roomsEl = $(".pl-rooms"), utilEl = $(".pl-util"), floorsEl = $(".pl-floors"), vaastuEl = $(".pl-vaastu"), hoverEl = $(".pl-hover"), legendEl = $(".pl-legend");
-  const plot = form.elements.plot, plotOut = form.querySelector("[data-out=plot]"), builtOut = form.querySelector("[data-out=built]");
-  const floorsOut = form.querySelector(".stepper output");
-  const readout = { type: $("[data-r=type]"), plot: $("[data-r=plot]"), floors: $("[data-r=floors]"), feat: $("[data-r=feat]") };
-  const hud = { plot: $("[data-hud=plot]"), built: $("[data-hud=built]"), rooms: $("[data-hud=rooms]") };
-  const fmt = (n) => Math.round(n).toLocaleString("en-IN");
-  const floorLabel = (n, b) => (n === 1 ? "Ground only" : `G + ${n - 1}`) + (b ? " + basement" : "");
-
-  let nFloors = 3, basement = false, active = 0, exploded = true, rz = -42, lastKey = "";
-  let plan = PRESETS.family.map((f) => ({ ...f }));            // index 0 = ground
-  let basePlan = { ...PRESETS.basement };
-
-  const pre = new URLSearchParams(location.search).get("service");
-  if (pre) { const opt = form.querySelector(`input[name=type][value="${pre}"]`); if (opt) opt.checked = true; }
-
-  // legend
-  legendEl.innerHTML = KEYS.map((k) => `<span><i style="background:${ROOM[k].color}"></i>${ROOM[k].label}</span>`).join("") + `<span><i style="background:#f1eee9;outline:1px solid #bbb"></i>Stair, baths &amp; circulation</span>`;
-
-  const floors = () => {
-    const list = [];
-    if (basement) list.push({ name: "Basement", rooms: basePlan, base: true });
-    for (let i = 0; i < nFloors; i++) list.push({ name: FLOOR_NAMES[i], rooms: plan[i] || (plan[i] = {}) });
-    return list;
-  };
-  const plateArea = (f) => Number(plot.value) * 9 * (f.base ? 0.8 : 0.65);
-  const usedArea = (f, lift) => {
-    let a = 120 + (lift ? 30 : 0);                              // stair core (+ lift)
-    for (const [k, c] of Object.entries(f.rooms)) a += c * (ROOM[k].area + (ROOM[k].bath ? 50 : 0));
-    return a;
-  };
-
-  /* ---- room counters for the active floor ---- */
-  function renderControls() {
-    const fl = floors();
-    if (active >= fl.length) active = fl.length - 1;
-    tabsEl.innerHTML = fl.map((f, i) => `<button type="button" role="tab" class="chip" aria-selected="${i === active}" data-tab="${i}">${f.name}</button>`).join("");
-    const f = fl[active];
-    roomsEl.innerHTML = KEYS.filter((k) => k !== "parking" || f.name === "Ground" || f.base).map((k) => {
-      const c = f.rooms[k] || 0;
-      return `<div class="pl-room${c ? " has" : ""}"><i style="background:${ROOM[k].color}"></i><span>${ROOM[k].label}<small>${ROOM[k].area} sq ft${ROOM[k].bath ? " + bath" : ""}</small></span>
-        <div class="pl-step"><button type="button" data-room="${k}" data-d="-1" aria-label="Remove ${ROOM[k].label}">−</button><output>${c}</output><button type="button" data-room="${k}" data-d="1" aria-label="Add ${ROOM[k].label}">+</button></div></div>`;
-    }).join("");
-  }
-  tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; active = Number(b.dataset.tab); renderControls(); update(); });
-  roomsEl.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-room]"); if (!b) return;
-    const f = floors()[active], k = b.dataset.room;
-    f.rooms[k] = Math.max(0, Math.min(6, (f.rooms[k] || 0) + Number(b.dataset.d)));
-    if (!f.rooms[k]) delete f.rooms[k];
-    renderControls(); update();
-  });
-  form.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
-    const k = b.dataset.preset;
-    if (k === "clear") { plan = plan.map(() => ({})); basePlan = {}; }
-    else { plan = PRESETS[k].map((f) => ({ ...f })); basePlan = { ...PRESETS.basement }; }
-    renderControls(); update();
-  }));
-  form.querySelectorAll(".stepper button").forEach((b) => b.addEventListener("click", () => {
-    nFloors = Math.max(1, Math.min(5, nFloors + Number(b.dataset.step)));
-    renderControls(); update();
-  }));
-  form.elements.basement.addEventListener("change", (e) => { basement = e.target.checked; active = basement ? 0 : Math.max(0, active - 1); renderControls(); update(); });
-  form.addEventListener("input", (e) => { if (e.target.name === "plot" || e.target.name === "feature" || e.target.name === "type") update(); });
-
-  /* ---- toolbar: explode / stack / spin, and drag to turn ---- */
-  const tb = (k) => model.querySelector(`[data-pl="${k}"]`);
-  tb("explode").addEventListener("click", () => { exploded = true; tb("explode").setAttribute("aria-pressed", "true"); tb("stack").setAttribute("aria-pressed", "false"); update(true); });
-  tb("stack").addEventListener("click", () => { exploded = false; tb("stack").setAttribute("aria-pressed", "true"); tb("explode").setAttribute("aria-pressed", "false"); update(true); });
-  tb("spin").addEventListener("click", () => { rz -= 90; applyView(); });
-  let drag = null;
-  model.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; drag = { x: e.clientX, rz }; model.setPointerCapture(e.pointerId); model.classList.add("dragging"); });
-  model.addEventListener("pointermove", (e) => { if (!drag) return; rz = drag.rz + (e.clientX - drag.x) * 0.4; applyView(); });
-  const endDrag = () => { drag = null; model.classList.remove("dragging"); };
-  model.addEventListener("pointerup", endDrag); model.addEventListener("pointercancel", endDrag);
-  const fit = () => {
-    const s = Math.max(0.3, Math.min(1.25, model.clientWidth / 520));
-    scene.style.setProperty("--s", s.toFixed(3));
-    model.style.perspective = Math.round(2400 * s) + "px";
-  };
-  function applyView() { scene.style.setProperty("--rz", rz + "deg"); }
-  fit(); applyView(); window.addEventListener("resize", fit);
-
-  /* ---- squarified-ish treemap: split the list in two by area along the longer side ---- */
-  function layout(items, x, y, w, h, out) {
-    if (!items.length) return;
-    if (items.length === 1) { out.push({ ...items[0], x, y, w, h }); return; }
-    const total = items.reduce((a, b) => a + b.area, 0);
-    let acc = 0, cut = 0;
-    for (; cut < items.length - 1; cut++) { if (acc + items[cut].area > total / 2) break; acc += items[cut].area; }
-    if (cut === 0) { acc = items[0].area; cut = 1; }
-    const A = items.slice(0, cut), B = items.slice(cut), r = acc / total;
-    if (w >= h) { layout(A, x, y, w * r, h, out); layout(B, x + w * r, y, w * (1 - r), h, out); }
-    else { layout(A, x, y, w, h * r, out); layout(B, x, y + h * r, w, h * (1 - r), out); }
-  }
-
-  function box(cls, x, y, w, d, h, z, color, title) {
-    const el = document.createElement("div");
-    el.className = "m-box " + cls;
-    el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${d}px;transform:translateZ(${z}px);--c:${color}`;
-    el.innerHTML = `
-      <div class="m-face top" style="width:${w}px;height:${d}px;transform:translateZ(${h}px)">${title && w > 34 && d > 22 ? `<b>${title}</b>` : ""}</div>
-      <div class="m-face s1" style="width:${w}px;height:${h}px;transform-origin:top;transform:translateY(${d}px) rotateX(90deg)"></div>
-      <div class="m-face s2" style="width:${d}px;height:${h}px;transform-origin:top left;transform:translateX(${w}px) translateY(${d}px) rotateZ(-90deg) rotateX(90deg)"></div>
-      <div class="m-face s3" style="width:${w}px;height:${h}px;transform-origin:top;transform:rotateX(90deg)"></div>
-      <div class="m-face s4" style="width:${d}px;height:${h}px;transform-origin:top left;transform:translateY(${d}px) rotateZ(-90deg) rotateX(90deg)"></div>`;
-    return el;
-  }
-
-  function update() {
-    const yards = Number(plot.value), sqft = yards * 9;
-    const feats = [...form.querySelectorAll("input[name=feature]:checked")].map((i) => i.value);
-    const lift = feats.includes("Lift");
-    const typeInput = form.querySelector("input[name=type]:checked");
-    const type = typeInput ? typeInput.value : "New home";
-    plot.style.setProperty("--fill", ((yards - plot.min) / (plot.max - plot.min) * 100) + "%");
-    plotOut.textContent = `${yards} sq yd`;
-    floorsOut.textContent = floorLabel(nFloors, basement).replace(" + basement", "");
-    const fl = floors();
-
-    // per-floor numbers
-    let built = 0, roomCount = 0;
-    const stats = fl.map((f) => {
-      const used = usedArea(f, lift), plate = plateArea(f);
-      built += used; roomCount += Object.values(f.rooms).reduce((a, b) => a + b, 0);
-      return { used, plate, pct: used / plate };
-    });
-    const st = stats[active];
-    utilEl.querySelector("i").style.width = Math.min(100, st.pct * 100) + "%";
-    utilEl.classList.toggle("over", st.pct > 1);
-    utilEl.querySelector("span").textContent = `${fl[active].name}: ${fmt(st.used)} of ${fmt(st.plate)} sq ft floor plate (${Math.round(st.pct * 100)}%)${st.pct > 1 ? " · over the plate, we'd suggest moving a room up" : ""}`;
-    builtOut.textContent = `${fmt(built)} sq ft built-up`;
-    hud.plot.textContent = `${yards} sq yd`; hud.built.textContent = `${fmt(built)} sq ft`; hud.rooms.textContent = roomCount;
-    floorsEl.innerHTML = fl.map((f, i) => {
-      const s2 = stats[i], names = Object.entries(f.rooms).map(([k, c]) => (c > 1 ? `${c} × ` : "") + ROOM[k].label).join(", ") || "Nothing planned yet";
-      return `<button type="button" class="pl-frow${i === active ? " on" : ""}${s2.pct > 1 ? " over" : ""}" data-tab="${i}"><strong>${f.name}</strong><span>${names}</span><em><i style="width:${Math.min(100, s2.pct * 100)}%"></i></em><small>${Math.round(s2.pct * 100)}%</small></button>`;
-    }).join("");
-    floorsEl.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { active = Number(b.dataset.tab); renderControls(); update(); }));
-
-    // vaastu notes for the rooms chosen
-    const chosen = new Set(fl.flatMap((f) => Object.keys(f.rooms)));
-    const notes = KEYS.filter((k) => chosen.has(k) && ROOM[k].vaastu).map((k) => `<span><b>${ROOM[k].label}</b>${ROOM[k].vaastu}</span>`);
-    vaastuEl.innerHTML = feats.includes("Vaastu planning") && notes.length ? `<span class="mono">Vaastu placement we'd start from</span><div>${notes.join("")}</div>` : "";
-
-    readout.type.textContent = type;
-    readout.plot.textContent = `${yards} sq yd (${fmt(sqft)} sq ft)`;
-    readout.floors.textContent = floorLabel(nFloors, basement);
-    readout.feat.textContent = feats.length ? feats.join(", ") : "None yet";
-
-    // 3D: one plate per floor, rooms packed onto it
-    const key = JSON.stringify([yards, nFloors, basement, exploded, lift, fl.map((f) => f.rooms)]);
-    if (key !== lastKey) { lastKey = key; draw(fl, stats, lift, yards); }
-    highlightActive();
-  }
-
-  function draw(fl, stats, lift, yards) {
-    const W = 150 + Math.sqrt(yards) * 6.2, D = W * 0.78;
-    const n = fl.length, gap = exploded ? Math.min(92, 330 / n) : Math.min(46, 200 / n), wall = exploded ? Math.min(22, gap * 0.32) : gap - 6;
-    const ox = -W / 2, oy = -D / 2;
-    // keep the whole stack centred in the frame
-    const sc = parseFloat(scene.style.getPropertyValue("--s")) || 1;
-    scene.style.top = `calc(56% + ${Math.round(0.42 * (n - 1) * gap * sc)}px)`;
-    scene.innerHTML = "";
-    const plotEl = document.createElement("div");
-    plotEl.className = "m-plot";
-    Object.assign(plotEl.style, { left: ox - 24 + "px", top: oy - 24 + "px", width: W + 48 + "px", height: D + 48 + "px" });
-    scene.appendChild(plotEl);
-    fl.forEach((f, i) => {
-      const z = (i - (basement ? 1 : 0)) * gap + (basement ? 0 : 0);
-      const layer = document.createElement("div");
-      layer.className = "pl-layer"; layer.dataset.i = i; layer.style.transform = `translateZ(${z}px)`;
-      layer.appendChild(box("slab", ox, oy, W, D, 4, 0, "#f6f4f0", ""));
-      const items = [];
-      for (const [k, c] of Object.entries(f.rooms)) for (let n = 0; n < c; n++) items.push({ key: k, area: ROOM[k].area, color: ROOM[k].color, label: ROOM[k].label });
-      const baths = Object.entries(f.rooms).reduce((a, [k, c]) => a + (ROOM[k].bath ? c : 0), 0);
-      if (baths) items.push({ key: "bath", area: baths * 50, color: "#e9e6e1", label: baths > 1 ? `${baths} baths` : "Bath" });
-      items.push({ key: "stair", area: 120, color: "#ece9e4", label: "Stair" });
-      if (lift) items.push({ key: "lift", area: 30, color: "#7a2e5c", label: "Lift" });
-      const used = items.reduce((a, b) => a + b.area, 0), plate = stats[i].plate;
-      if (used < plate) items.push({ key: "circ", area: plate - used, color: "#f3f1ed", label: "" });
-      items.sort((a, b) => b.area - a.area);
-      const rects = []; layout(items, ox + 3, oy + 3, W - 6, D - 6, rects);
-      rects.forEach((r) => {
-        const open = r.key === "garden" || r.key === "balcony" || r.key === "circ" || r.key === "parking";
-        const h = r.key === "circ" ? 1 : open ? 3 : r.key === "lift" ? wall + 10 : wall;
-        const b = box("room r-" + r.key + (stats[i].pct > 1 ? " over" : ""), r.x + 1.5, r.y + 1.5, Math.max(4, r.w - 3), Math.max(4, r.h - 3), h, 4, r.color, r.label);
-        if (r.label) { b.dataset.label = r.label; b.dataset.area = r.key === "bath" ? "" : ROOM[r.key] ? ROOM[r.key].area : ""; b.dataset.floor = f.name; }
-        layer.appendChild(b);
-      });
-      const tag = document.createElement("div");
-      tag.className = "pl-tag"; tag.textContent = f.name;
-      tag.style.cssText = `left:${ox - 6}px;top:${oy + D + 8}px`;
-      layer.appendChild(tag);
-      scene.appendChild(layer);
-      // newly drawn floors drop into place
-      if (!reduceMotion) { layer.style.transform = `translateZ(${z + 60}px)`; requestAnimationFrame(() => requestAnimationFrame(() => { layer.style.transform = `translateZ(${z}px)`; })); }
-    });
-  }
-  function highlightActive() {
-    scene.querySelectorAll(".pl-layer").forEach((l) => l.classList.toggle("dim", Number(l.dataset.i) !== active));
-  }
-  scene.addEventListener("pointerover", (e) => {
-    const b = e.target.closest(".m-box[data-label]");
-    hoverEl.textContent = b ? `${b.dataset.floor} · ${b.dataset.label}${b.dataset.area ? ` · ≈ ${b.dataset.area} sq ft` : ""}` : "Point at a room";
-  });
-
-  renderControls(); update();
-
-  // --- Validation ---
-  const rules = {
-    name: (v) => v.trim().length >= 2 || "Please enter your name.",
-    phone: (v) => /^(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}$/.test(v.trim()) || "Please enter a valid 10-digit Indian mobile number.",
-    email: (v) => v.trim() === "" || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "That email address doesn't look right.",
-    message: (v) => v.trim().length >= 10 || "Tell us a little about the project (at least 10 characters)."
-  };
-  const check = (input) => {
-    const res = rules[input.name](input.value);
-    const field = input.closest(".field");
-    field.classList.toggle("invalid", res !== true);
-    field.querySelector(".err").textContent = res === true ? "" : res;
-    input.setAttribute("aria-invalid", String(res !== true));
-    return res === true;
-  };
-  Object.keys(rules).forEach((n) => {
-    const el = form.elements[n];
-    el.addEventListener("blur", () => check(el));
-    el.addEventListener("input", () => { if (el.closest(".field").classList.contains("invalid")) check(el); });
-  });
-  const msg = form.elements.message, count = form.querySelector(".field .count");
-  msg.addEventListener("input", () => { count.textContent = `${msg.value.length} / ${msg.maxLength}`; });
-
-  const status = form.querySelector(".status");
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const ok = Object.keys(rules).map((n) => check(form.elements[n])).every(Boolean);
-    if (!ok) { form.querySelector(".invalid input, .invalid textarea").focus(); return; }
-    const d = new FormData(form);
-    const feats = d.getAll("feature");
-    const lift = feats.includes("Lift");
-    const fl = floors();
-    const programme = fl.map((f) => {
-      const rooms = Object.entries(f.rooms).map(([k, c]) => (c > 1 ? `${c} x ` : "") + ROOM[k].label).join(", ") || "to discuss";
-      return `  ${f.name}: ${rooms} (about ${fmt(usedArea(f, lift))} of ${fmt(plateArea(f))} sq ft)`;
-    });
-    const built = fl.reduce((a, f) => a + usedArea(f, lift), 0);
-    const lines = [
-      "Hello Design Sense, here is my project brief.", "",
-      `Project: ${d.get("type") || "New home"}`,
-      `Plot: ${d.get("plot")} sq yd`,
-      `Floors: ${floorLabel(nFloors, basement)}`,
-      "Rooms by floor:", ...programme,
-      `Approximate built-up area: ${fmt(built)} sq ft`,
-      feats.length ? `Wish list: ${feats.join(", ")}` : null,
-      d.get("stage") ? `Stage: ${d.get("stage")}` : null,
-      d.get("location").trim() ? `Site: ${d.get("location").trim()}` : null, "",
-      `Name: ${d.get("name").trim()}`,
-      `Phone: ${d.get("phone").trim()}`,
-      d.get("email").trim() ? `Email: ${d.get("email").trim()}` : null, "",
-      d.get("message").trim()
-    ].filter((l) => l !== null);
-    if (SITE.formspreeId) {
-      d.append("programme", programme.join("\n"));
-      try {
-        const res = await fetch(`https://formspree.io/f/${SITE.formspreeId}`, { method: "POST", body: d, headers: { Accept: "application/json" } });
-        if (!res.ok) throw new Error();
-        show("Thank you. Your brief has reached the studio, and we'll be in touch within one working day.");
-      } catch (err) { show(`Sorry, that didn't send. Please email ${SITE.email} or call ${SITE.phone}.`, true); }
-      return;
-    }
-    const subject = `Project brief: ${d.get("type") || "New home"}, ${d.get("plot")} sq yd, ${floorLabel(nFloors, basement)}`;
-    location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
-    show(`Your email app should now open with the brief and the floor-by-floor programme written out, addressed to ${SITE.email}. Review it and press send.`);
-  });
-  function show(text, err) { status.textContent = text; status.className = "status on" + (err ? " error" : ""); status.setAttribute("role", err ? "alert" : "status"); }
-}
-
 /* ---------------- Footer title block ---------------- */
 function setupFooter() {
   const d = new Date();
@@ -1133,12 +887,13 @@ document.querySelectorAll(".arch-orb").forEach((el) => {
     document.body.appendChild(box);
   }
   const bImg = box.querySelector("img"), bTitle = box.querySelector(".lb-cap strong"), bText = box.querySelector(".lb-cap span"), bCount = box.querySelector(".lb-count");
-  let list = [], cur = 0, title = "", lastFocus = null;
+  let list = [], caps = [], cur = 0, title = "", lastFocus = null;
   const pad = (n) => String(n).padStart(2, "0");
   const show = (i) => {
     cur = (i + list.length) % list.length;
-    bImg.src = list[cur]; bImg.alt = `${title}, photo ${cur + 1}`;
-    bTitle.textContent = title; bText.textContent = `Photo ${cur + 1} of ${list.length}`;
+    const cap = caps[cur] || "";
+    bImg.src = list[cur]; bImg.alt = cap ? `${title}: ${cap}` : `${title}, photo ${cur + 1}`;
+    bTitle.textContent = title; bText.textContent = cap ? `${cap} · photo ${cur + 1} of ${list.length}` : `Photo ${cur + 1} of ${list.length}`;
     bCount.textContent = `${pad(cur + 1)} / ${pad(list.length)}`;
   };
   const close = () => { box.classList.remove("is-open"); document.body.style.overflow = ""; if (lenis) lenis.start(); if (lastFocus) lastFocus.focus(); };
@@ -1148,7 +903,7 @@ document.querySelectorAll(".arch-orb").forEach((el) => {
   box.addEventListener("click", (e) => { if (e.target === box) close(); });
   document.addEventListener("keydown", (e) => {
     if (!box.classList.contains("is-open")) return;
-    if (e.key === "Escape") close(); else if (e.key === "ArrowLeft") show(cur - 1); else if (e.key === "ArrowRight") show(cur + 1);
+    if (e.key === "Escape") close(); else if (e.key === "ArrowLeft") show(cur - 1); else if (e.key === "ArrowRight") show(cur + 1); else trapFocus(box, e);
   });
   let sx = null;
   box.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
@@ -1158,16 +913,20 @@ document.querySelectorAll(".arch-orb").forEach((el) => {
     const main = g.querySelector(".pf-main"), mImg = main.querySelector("img"), count = main.querySelector(".pf-count");
     const thumbs = [...g.querySelectorAll(".pf-thumb")];
     const urls = thumbs.map((t) => t.dataset.full);
+    const tcaps = thumbs.map((t) => t.dataset.cap || "");
+    const capEl = main.querySelector(".pf-cap");
     let idx = 0;
     const select = (i) => {
       idx = i;
-      thumbs.forEach((t, k) => t.classList.toggle("on", k === i));
+      thumbs.forEach((t, k) => { t.classList.toggle("on", k === i); t.setAttribute("aria-pressed", String(k === i)); });
       mImg.removeAttribute("srcset"); mImg.src = urls[i];
+      if (tcaps[i]) mImg.alt = `${g.dataset.title}: ${tcaps[i]}`;
+      if (capEl) capEl.textContent = tcaps[i];
       count.textContent = `${pad(i + 1)} / ${pad(urls.length)}`;
     };
     thumbs.forEach((t, k) => t.addEventListener("click", () => select(k)));
     main.addEventListener("click", () => {
-      list = urls; title = g.dataset.title; lastFocus = main; show(idx);
+      list = urls; caps = tcaps; title = g.dataset.title; lastFocus = main; show(idx);
       box.classList.add("is-open"); document.body.style.overflow = "hidden"; if (lenis) lenis.stop();
       box.querySelector(".lb-close").focus();
     });

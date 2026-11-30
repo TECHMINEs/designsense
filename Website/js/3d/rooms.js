@@ -1,0 +1,28 @@
+/* Lightweight room & architectural element metadata for both the 3D viewer and non-WebGL fallback. */
+export const ROOMS = [
+  // id, name, group, box [x0,y0,z0,x1,y1,z1], kind, text, link, linkLabel
+  ['living', 'Living room', 'L0', [-6.4, 0.45, 0.2, -1.0, 3.4, 5.2], 'room', 'A double-aspect living room that opens to the pool deck on one side and a shaded veranda on the other, with a walnut media wall.', 'services.html#interiors', 'Interior design'],
+  ['dining', 'Dining', 'L0', [-6.4, 0.45, -3.9, -1.0, 3.4, 0.2], 'room', 'Eight-seat dining between the living room and the kitchen, under three soft pendants, with glass to the garden.', 'services.html#interiors', 'Interior design'],
+  ['kitchen', 'Modular kitchen', 'L0', [-6.4, 0.45, -7.9, -1.0, 3.4, -3.9], 'room', 'An island kitchen in warm laminates on boiling-water-resistant plywood, with tall appliance units and a backsplash window.', 'services.html#kitchens', 'Modular kitchens'],
+  ['foyer', 'Entrance foyer', 'L0', [-1.0, 0.45, 1.6, 2.75, 3.4, 5.2], 'room', 'A walnut pivot door under a marble canopy opens into a calm foyer, screened from the living room by a timber jali.', 'services.html#architecture', 'Architecture & planning'],
+  ['lobby', 'Double-height lobby', 'L0', [-1.0, 0.45, -3.6, 2.7, 6.8, 1.6], 'room', 'The heart of the house: a floating walnut stair cantilevered from a stone wall, a glass lift and a crystal chandelier over two floors.', 'services.html#architecture', 'Architecture & planning'],
+  ['puja', 'Puja room', 'L0', [2.75, 0.45, 2.6, 6.4, 3.4, 5.9], 'room', 'A quiet prayer room in walnut and brass, placed in line with Vaastu principles.', 'speciality.html#vaastu', 'Vaastu-led planning'],
+  ['guest', 'Guest suite', 'L0', [2.75, 0.45, -7.9, 6.4, 3.4, -1.0], 'room', 'A ground-floor suite with a wardrobe wall and its own vanity, ideal for parents.', 'services.html#interiors', 'Interior design'],
+  ['master', 'Master suite', 'L1', [-6.4, 3.75, -0.1, -1.0, 6.75, 7.4], 'room', 'Set inside the cantilevered marble frame, with full-height glass and a balcony looking over the street.', 'services.html#interiors', 'Interior design'],
+  ['walkin', 'Walk-in wardrobe', 'L1', [-6.4, 3.75, -2.6, -1.0, 6.75, -0.1], 'room', 'Floor-to-ceiling lacquered wardrobes on both sides of a dressing passage.', 'services.html#joinery', 'Wardrobes & joinery'],
+  ['bed3', 'Bedroom with study', 'L1', [-6.4, 3.75, -9.3, -1.0, 6.75, -2.6], 'room', 'A rear bedroom with a study desk and its own balcony over the garden.', 'services.html#interiors', 'Interior design'],
+  ['lounge', 'Family lounge & gallery', 'L1', [-1.0, 3.75, -3.6, 2.75, 6.75, 6.0], 'room', 'An informal family lounge above the foyer, with a glass-railed gallery over the lobby.', 'services.html#interiors', 'Interior design'],
+  ['bed2', 'Bedroom in the teak volume', 'L1', [1.4, 3.75, 1.4, 6.4, 6.75, 6.2], 'room', 'Two tall windows behind vertical teak louvres give this bedroom privacy and dappled light.', 'services.html#architecture', 'Architecture & planning'],
+  ['theatre', 'Home theatre', 'L2', [0.2, 7.05, -1.5, 6.4, 10.1, 5.9], 'room', 'A stone-clad volume with tiered recliners, acoustic walnut walls and a slot window under the projecting roof cap.', 'services.html#interiors', 'Interior design'],
+  ['gym', 'Gym', 'L2', [-6.4, 7.05, -7.9, -2.0, 10.1, 1.2], 'room', 'A bright gym with a long ribbon window to the west and the rear garden.', 'services.html#interiors', 'Interior design'],
+  ['study', 'Study & library', 'L2', [-2.0, 7.05, -7.9, 0.2, 10.1, 1.2], 'room', 'A library wall and desk on the quiet top floor.', 'services.html#joinery', 'Wardrobes & joinery'],
+  ['terrace', 'Terrace garden', 'L2', [-6.4, 7.05, 1.2, 0.2, 10.4, 7.4], 'room', 'A planted terrace under a timber pergola, on top of the marble frame.', 'services.html#architecture', 'Architecture & planning'],
+  ['jacuzzi', 'Rear terrace & jacuzzi', 'L2', [0.2, 7.05, -8.0, 6.4, 8.2, -1.5], 'room', 'An open deck with a jacuzzi and outdoor seating behind the theatre.', 'services.html#architecture', 'Architecture & planning'],
+  ['pool', 'Pool & deck', 'site', [-11.6, 0, -6.4, -6.6, 0.4, 5.4], 'element', 'A lap pool on the west side yard with a timber deck, directly off the living and dining rooms.', 'services.html#management', 'Project management'],
+  ['frame', 'Marble frame', 'L1', [-6.95, 3.3, 7.45, 1.0, 7.25, 7.6], 'element', 'The signature move: a white frame clad in Statuario marble, cantilevered over the veranda.', 'speciality.html#materials', 'Material library'],
+  ['teak', 'Teak cladding & louvres', 'L1', [0.6, 3.45, 6.25, 6.5, 6.95, 6.6], 'element', 'Teak-look high-pressure laminate with vertical louvres: the warmth of timber without the upkeep.', 'speciality.html#materials', 'Material library'],
+  ['stone', 'Stone-clad theatre', 'L2', [0.2, 7.05, 5.95, 6.5, 10.1, 6.15], 'element', 'Textured grey stone with fine grooves anchors the composition at the top.', 'speciality.html#materials', 'Material library'],
+  ['pergola', 'Timber pergola', 'L2', [-6.45, 10.0, 1.3, 0.15, 10.55, 7.3], 'element', 'Slim timber slats cast striped shade over the terrace garden through the day.', 'speciality.html#materials', 'Material library'],
+  ['gate', 'Boundary & gate', 'site', [-12, 0, 14.8, 12, 2.1, 15.25], 'element', 'Plaster and stone boundary wall with a slatted sliding gate and a marble coping.', 'services.html#architecture', 'Architecture & planning'],
+  ['roof', 'Roof: solar & tanks', 'roof', [-6.4, 10.35, -7.9, 4.6, 13.2, 1.2], 'element', 'Solar panels tilted to the south, water tanks on the stair tower, and parapets that hide them from the street.', 'services.html#management', 'Project management']
+];

@@ -14,19 +14,19 @@ export function makeMaterials() {
   };
   const M = {
     // envelope
-    frame: std({ map: tex('marble'), roughness: 0.28, color: 0xffffff }, 2.6),
+    frame: std({ map: tex('marble'), roughness: 0.22, color: 0xffffff }, 2.6),
     plaster: std({ map: tex('plaster'), roughness: 0.92, color: 0xebe6de }, 3),
-    clad: std({ map: tex('teak'), roughness: 0.55, color: 0xffffff }, 2.2),
-    stone: std({ map: tex('stone'), roughness: 0.86, color: 0xffffff }, 1.6),
-    louvre: std({ map: tex('teakV'), roughness: 0.5, color: 0xffffff }, 1.2),
-    timber: std({ map: tex('teak'), roughness: 0.6, color: 0xf0e6dc }, 1.4),
-    mullion: std({ color: 0x2b2c2e, roughness: 0.38, metalness: 0.55 }),
-    steel: std({ color: 0xc9ccd0, roughness: 0.22, metalness: 0.92 }),
+    clad: std({ map: tex('teak'), roughness: 0.52, color: 0xffffff }, 2.2),
+    stone: std({ map: tex('stone'), roughness: 0.84, color: 0xffffff }, 1.6),
+    louvre: std({ map: tex('teakV'), roughness: 0.48, color: 0xffffff }, 1.2),
+    timber: std({ map: tex('teak'), roughness: 0.58, color: 0xf0e6dc }, 1.4),
+    mullion: std({ color: 0x2b2c2e, roughness: 0.32, metalness: 0.65, envMapIntensity: 1.4 }),
+    steel: std({ color: 0xc9ccd0, roughness: 0.18, metalness: 0.95, envMapIntensity: 1.8 }),
     black: std({ color: 0x1d1e20, roughness: 0.5, metalness: 0.35 }),
-    glass: std({ color: 0xa9c3cb, roughness: 0.04, metalness: 0.15, transparent: true, opacity: 0.3, depthWrite: false, envMapIntensity: 1.6, emissive: 0xffc98a, emissiveIntensity: 0 }),
-    rail: std({ color: 0xcfe0e4, roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false, envMapIntensity: 1.5 }),
-    door: std({ map: tex('walnut'), roughness: 0.45, color: 0xffffff }, 1.2),
-    brass: std({ color: 0xb08d57, roughness: 0.28, metalness: 0.9 }),
+    glass: std({ color: 0xa9c3cb, roughness: 0.03, metalness: 0.18, transparent: true, opacity: 0.3, depthWrite: false, envMapIntensity: 2.2, emissive: 0xffc98a, emissiveIntensity: 0 }),
+    rail: std({ color: 0xcfe0e4, roughness: 0.02, metalness: 0.14, transparent: true, opacity: 0.2, depthWrite: false, envMapIntensity: 2.0 }),
+    door: std({ map: tex('walnut'), roughness: 0.42, color: 0xffffff }, 1.2),
+    brass: std({ color: 0xb08d57, roughness: 0.22, metalness: 0.92, envMapIntensity: 1.6 }),
     tank: std({ color: 0x2d2f31, roughness: 0.7 }),
     solar: std({ map: tex('solar'), roughness: 0.2, metalness: 0.4, color: 0xffffff }, 1.1),
     // interior
@@ -53,35 +53,37 @@ export function makeMaterials() {
     seat: std({ color: 0x3b2430, roughness: 0.8 }),
     glow: std({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 0.25, roughness: 0.6 }),
     crystal: std({ color: 0xffffff, roughness: 0.05, metalness: 0.2, emissive: 0xffe6b8, emissiveIntensity: 0.15, transparent: true, opacity: 0.85 }),
+    deckHouse: std({ map: tex('deck'), roughness: 0.65, color: 0xffffff }, 2.4),
+    waterHouse: std({ map: tex('water'), roughness: 0.04, metalness: 0.18, color: 0xffffff, transparent: true, opacity: 0.88, emissive: 0x3fb6d6, emissiveIntensity: 0 }, 3),
     // site
     lawn: std({ map: tex('lawn'), roughness: 1, color: 0xffffff }, 4, false),
-    pavers: std({ map: tex('pavers'), roughness: 0.9, color: 0xffffff }, 3.2, false),
+    pavers: std({ map: tex('pavers'), roughness: 0.88, color: 0xffffff }, 3.2, false),
     asphalt: std({ map: tex('asphalt'), roughness: 0.95, color: 0xffffff }, 6, false),
     kerb: std({ color: 0xc4bfb7, roughness: 0.9 }, 1, false),
-    deck: std({ map: tex('deck'), roughness: 0.7, color: 0xffffff }, 2.4, false),
+    deck: std({ map: tex('deck'), roughness: 0.65, color: 0xffffff }, 2.4, false),
     wallSite: std({ map: tex('plaster'), roughness: 0.92, color: 0xffffff }, 3, false),
     stoneSite: std({ map: tex('stone'), roughness: 0.86, color: 0xffffff }, 1.6, false),
     gate: std({ color: 0x1c1d1f, roughness: 0.45, metalness: 0.4 }, 1, false),
-    water: std({ map: tex('water'), roughness: 0.05, metalness: 0.1, color: 0xffffff, transparent: true, opacity: 0.88, emissive: 0x3fb6d6, emissiveIntensity: 0 }, 3, false),
-    poolTile: std({ color: 0xd9e9ec, roughness: 0.4 }, 1, false),
+    water: std({ map: tex('water'), roughness: 0.04, metalness: 0.18, color: 0xffffff, transparent: true, opacity: 0.88, emissive: 0x3fb6d6, emissiveIntensity: 0 }, 3, false),
+    poolTile: std({ color: 0xd9e9ec, roughness: 0.35, metalness: 0.05 }, 1, false),
     trunk: std({ color: 0x5d4a3a, roughness: 0.95 }, 1, false),
     leaf1: std({ color: 0x4a6e34, roughness: 0.92 }, 1, false),
     leaf2: std({ color: 0x5f8540, roughness: 0.92 }, 1, false),
     leaf3: std({ color: 0x3b5a2e, roughness: 0.92 }, 1, false),
     shrub: std({ color: 0x55793c, roughness: 0.92 }, 1, false),
     flower: std({ color: 0xc46a8e, roughness: 0.8, flatShading: true }, 1, false),
-    carPaint: std({ color: 0xe8e8ea, roughness: 0.22, metalness: 0.65 }, 1, false),
-    carGlass: std({ color: 0x1b2229, roughness: 0.05, metalness: 0.6 }, 1, false),
+    carPaint: std({ color: 0xe8e8ea, roughness: 0.16, metalness: 0.72, envMapIntensity: 1.5 }, 1, false),
+    carGlass: std({ color: 0x1b2229, roughness: 0.04, metalness: 0.65, transparent: true, opacity: 0.85, depthWrite: false }, 1, false),
     tyre: std({ color: 0x151515, roughness: 0.9 }, 1, false),
-    chrome: std({ color: 0xd8dadd, roughness: 0.15, metalness: 1 }, 1, false),
+    chrome: std({ color: 0xd8dadd, roughness: 0.1, metalness: 1, envMapIntensity: 2.0 }, 1, false),
     bollard: std({ color: 0x2a2a2c, roughness: 0.5, metalness: 0.5 }, 1, false),
     lamp: std({ color: 0xfff6e2, emissive: 0xffd28a, emissiveIntensity: 0.0, roughness: 0.5 }, 1, false),
     person: std({ color: 0xe9e5df, roughness: 0.9 }, 1, false),
     person2: std({ color: 0xd6cfc7, roughness: 0.9 }, 1, false),
     ground: std({ color: 0x8e9a76, roughness: 1 }, 1, false),
-    neighbour: std({ color: 0xd8d3cb, roughness: 0.95 }, 1, false),
+    neighbour: std({ color: 0xe3dfd7, roughness: 0.88 }, 1, false),
     line: std({ color: 0xf2f0ea, roughness: 0.9 }, 1, false),
-    windowBand: std({ color: 0x9aa4aa, roughness: 0.3, metalness: 0.3 }, 1, false)
+    windowBand: std({ color: 0x4b5963, roughness: 0.12, metalness: 0.55, envMapIntensity: 1.4 }, 1, false)
   };
   const ao = (name) => { const m = new THREE.MeshBasicMaterial({ color: 0x14130f, transparent: true, opacity: 0.42, alphaMap: tex(name), depthWrite: false }); m.userData = { tw: 1, building: false }; return m; };
   M.aoRect = ao('aoRect'); M.aoRound = ao('aoRound');
@@ -122,7 +124,7 @@ export class Builder {
   }
 
   /* Box centred at (x, y, z). UVs are scaled to world metres so textures keep their size. */
-  box(w, h, d, mat, x, y, z, ry = 0) {
+  box(w, h, d, mat, x, y, z, ry = 0, rx = 0, rz = 0) {
     // Anti z-fighting: grow every box by a hair (0.6-4 mm). Small detail parts grow more than big
     // ones, plus a small per-part step, so two faces never sit on exactly the same plane.
     const inf = 0.0006 + 0.0024 * Math.max(0, 1 - Math.cbrt(w * h * d) / 1.6) + ((this.count * 7) % 11) * 0.00022;
@@ -137,11 +139,11 @@ export class Builder {
     }
     // record axis-aligned boxes so overlapping faces can be audited (see viewer api.audit)
     const e = this.top().elements;
-    if (!ry && Math.abs(e[0] - 1) < 1e-6 && Math.abs(e[5] - 1) < 1e-6 && Math.abs(e[10] - 1) < 1e-6) {
+    if (!ry && !rx && !rz && Math.abs(e[0] - 1) < 1e-6 && Math.abs(e[5] - 1) < 1e-6 && Math.abs(e[10] - 1) < 1e-6) {
       const cx = x + e[12], cy = y + e[13], cz = z + e[14];
       (this.boxes || (this.boxes = [])).push([cx - w / 2, cy - h / 2, cz - d / 2, cx + w / 2, cy + h / 2, cz + d / 2, mat.name, this.group]);
     }
-    return this.add(g, mat, x, y, z, ry);
+    return this.add(g, mat, x, y, z, ry, rx, rz);
   }
   /* Box from min corner (x0, y0, z0) to max corner */
   span(x0, y0, z0, x1, y1, z1, mat) {

@@ -46,8 +46,9 @@
 .x3d-panel section { padding: .95rem 1.3rem 1.05rem; border-bottom: 1px solid var(--x-line); }
 .x3d-panel h4 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .65rem; font: 400 .72rem/1 var(--f-cond, "Oswald", sans-serif); letter-spacing: .2em; text-transform: uppercase; color: var(--x-plum); }
 .x3d-panel h4 output { font-family: var(--f-mono, monospace); letter-spacing: .06em; color: var(--x-ink); font-size: .78rem; }
-.x3d-grid2, .x3d-grid3, .x3d-grid4 { display: grid; gap: .35rem; }
+.x3d-grid2, .x3d-grid3, .x3d-grid4 { display: grid; gap: .4rem; }
 .x3d-grid2 { grid-template-columns: 1fr 1fr; } .x3d-grid3 { grid-template-columns: repeat(3, 1fr); } .x3d-grid4 { grid-template-columns: repeat(4, 1fr); }
+.x3d-sublabel { display: block; font-size: .74rem; color: var(--x-muted); margin: .85rem 0 .4rem; }
 .x3d-panel button { font: 400 .78rem/1 var(--f-sans, sans-serif); border: 1px solid var(--x-line); background: #fff; color: var(--x-ink); padding: .55rem .3rem; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
 .x3d-panel button:hover { border-color: var(--x-ink); }
 .x3d-panel button[aria-pressed="true"] { background: var(--x-ink); border-color: var(--x-ink); color: #fff; }
@@ -107,3 +108,13 @@
 .x3d-sw { min-width: 0; }
 .x3d-sw span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .x3d-sw i { background-size: cover; }
+
+/* Hotspots: six numbered points that open a room's card and fly the camera in */
+.x3d-hot { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: .5rem; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 0 0; }
+.x3d-hot b { position: relative; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--x-plum, #7a2e5c); color: #fff; font: 600 .72rem/1 var(--f-mono, monospace); box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 8px 20px -6px rgba(0, 0, 0, .5); transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+.x3d-hot b::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .8); animation: x3d-ping 2.6s cubic-bezier(.22, 1, .36, 1) infinite; }
+.x3d-hot span { padding: .38rem .65rem; background: rgba(248, 247, 245, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--x-ink, #1c1a1b); font: 500 .76rem/1 var(--f-sans, sans-serif); white-space: nowrap; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .45); opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .35s cubic-bezier(.22, 1, .36, 1); pointer-events: none; }
+.x3d-hot:hover b, .x3d-hot:focus-visible b { transform: scale(1.12); }
+.x3d-hot:hover span, .x3d-hot:focus-visible span { opacity: 1; transform: none; }
+@keyframes x3d-ping { 0% { transform: scale(.7); opacity: .9; } 80%, 100% { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .x3d-hot b::before { animation: none; } }

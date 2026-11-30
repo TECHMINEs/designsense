@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { OrbitControls } from '../../vendor/OrbitControls.js';
 import { RoomEnvironment } from '../../vendor/addons/RoomEnvironment.js';
 import { makeMaterials } from './builder.js';
-import { buildHouse, ROOMS } from './house.js';
+import { buildHouse } from './house.js';
+import { ROOMS } from './rooms.js';
 import { tex } from './textures.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,16 +47,24 @@ export function createViewer(root, mode = 'full') {
 
   /* ---------- renderer ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(full ? Math.min(devicePixelRatio || 1, 2) : Math.min(devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled = true;
   stage.prepend(renderer.domElement);
   renderer.domElement.setAttribute('aria-label', 'Interactive 3D model of the DS Concept House');
   renderer.domElement.tabIndex = 0;
+  renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    cancelAnimationFrame(raf);
+    const msg = document.createElement('div');
+    msg.className = 'x3d-loader';
+    msg.innerHTML = '<span>3D graphics context paused. <button type="button" onclick="location.reload()">Reload view</button></span>';
+    stage.appendChild(msg);
+  });
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -65,15 +74,18 @@ export function createViewer(root, mode = 'full') {
 
   const camera = new THREE.PerspectiveCamera(full ? 36 : 32, 1, 0.25, 320);
   camera.position.set(...PRESETS.corner.pos);
+  const orthoCamera = new THREE.OrthographicCamera(-16, 16, 16, -16, 0.25, 320);
+  orthoCamera.position.set(...PRESETS.plan.pos);
+  let activeCamera = camera;
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(...PRESETS.corner.tgt);
-  controls.enableDamping = true; controls.dampingFactor = 0.07;
+  controls.enableDamping = true; controls.dampingFactor = 0.055;
   controls.minDistance = 3; controls.maxDistance = 85;
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.screenSpacePanning = true;
   if (!full) {
     controls.enableZoom = false; controls.enablePan = false;
-    controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.55;
+    controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.4;
     camera.position.set(26, 11.5, 29); controls.target.set(-0.5, 4.3, 0);
     // On touch screens the hero must never trap the page scroll
     if (matchMedia('(pointer: coarse)').matches) { controls.enabled = false; renderer.domElement.style.touchAction = 'pan-y'; }
@@ -82,13 +94,16 @@ export function createViewer(root, mode = 'full') {
 
   /* ---------- lights ---------- */
   const hemi = new THREE.HemisphereLight(0xe6eef4, 0x5d5a4c, 0.55); scene.add(hemi);
+  const fillLight = new THREE.DirectionalLight(0xdbe8f4, 0.45);
+  fillLight.position.set(-28, 18, -26);
+  scene.add(fillLight);
   const sun = new THREE.DirectionalLight(0xfff2de, 3.0);
   sun.castShadow = true;
-  const maxTex = renderer.capabilities.maxTextureSize, shadowRes = full ? Math.min(4096, maxTex) : 2048;
+  const maxTex = renderer.capabilities.maxTextureSize, shadowRes = full ? Math.min(2048, maxTex) : Math.min(1024, maxTex);
   sun.shadow.mapSize.set(shadowRes, shadowRes);
   Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 20, far: 130 });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.045; sun.shadow.radius = 2.5; sun.shadow.blurSamples = 12;
+  sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3.5; sun.shadow.blurSamples = 24;
   scene.add(sun, sun.target);
 
   /* ---------- the house ---------- */
@@ -107,7 +122,9 @@ export function createViewer(root, mode = 'full') {
   hlBox.renderOrder = 5; hlEdge.renderOrder = 6; hl.add(hlBox, hlEdge);
 
   /* ---------- state ---------- */
-  const S = { hour: full ? 11 : Number(root.dataset.hour || 16.7), explode: 0, explodeTarget: 0, cut: 1, floor: 'all', labels: false, hovered: null, selected: null, visible: true, dirty: true, tween: null, tour: -1, tourTimer: 0 };
+  const S = { hour: full ? 11 : Number(root.dataset.hour || 16.7), explode: 0, explodeTarget: 0, cut: 1, cutTarget: 1, floor: 'all', labels: false, quality: 'auto', hovered: null, selected: null, visible: true, dirty: true, tween: null, tour: -1, tourTimer: 0 };
+  const CUT_SIDE_MATS = ['frame', 'plaster', 'clad', 'stone', 'wallInt', 'panelWalnut', 'floorMarble', 'floorOak', 'deckHouse', 'kitchen', 'kitchenDark', 'counter'];
+  let cutDoubleSide = false;
   const invalidate = () => { S.dirty = true; };
 
   /* ---------- time of day ---------- */
@@ -130,17 +147,19 @@ export function createViewer(root, mode = 'full') {
     const warm = new THREE.Color(0xffb27a), white = new THREE.Color(0xfff4e6), moon = new THREE.Color(0x9fb4d8);
     sun.color.copy(white).lerp(warm, Math.min(1, golden)).lerp(moon, night);
     sun.intensity = lerp(lerp(3.3, 2.6, Math.min(1, golden)), 0.3, night);
-    hemi.intensity = lerp(0.32, 0.12, night);
+    hemi.intensity = lerp(0.35, 0.14, night);
     hemi.color.set(night > 0.5 ? 0x5a6a90 : 0xe6eef4);
-    scene.environmentIntensity = lerp(0.42, 0.16, night);
+    fillLight.intensity = lerp(0.42, 0.14, night);
+    scene.environmentIntensity = lerp(0.65, 0.22, night);
     const sky = full ? sampleSky(h) : heroBg; scene.background = sky; scene.fog.color.copy(sky);
-    renderer.toneMappingExposure = lerp(1.0, 1.25, night) * (full ? 1 : 0.86);
+    renderer.toneMappingExposure = lerp(1.1, 1.3, night) * (full ? 1 : 0.9);
     // interior glow at night
     M.glass.emissiveIntensity = night * 0.9;
     M.glow.emissiveIntensity = 0.25 + night * 2.2;
     M.crystal.emissiveIntensity = 0.15 + night * 1.8;
     M.lamp.emissiveIntensity = night * 3.0;
     M.water.emissiveIntensity = night * 0.9;
+    M.waterHouse.emissiveIntensity = night * 0.9;
     H.lights.forEach((l) => { l.intensity = Math.max(night, l.userData.day || 0) * l.userData.max; });
     const out = root.querySelector('[data-x3d-out=hour]');
     if (out) out.textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
@@ -155,7 +174,13 @@ export function createViewer(root, mode = 'full') {
     levelOrder.forEach((k, i) => { H.groups[k].visible = i < show; });
     const e = ease(S.explode);
     H.groups.L1.position.y = 3.6 * e; H.groups.L2.position.y = 7.2 * e; H.groups.roof.position.y = 10.8 * e;
-    cutPlane.constant = S.cut >= 0.999 ? 100 : lerp(-9.5, 8, S.cut);
+    const isCutting = S.cut < 0.999;
+    cutPlane.constant = isCutting ? lerp(-7.2, 8.2, S.cut) : 100;
+    if (isCutting !== cutDoubleSide) {
+      cutDoubleSide = isCutting;
+      const side = isCutting ? THREE.DoubleSide : THREE.FrontSide;
+      for (const k of CUT_SIDE_MATS) if (M[k]) { M[k].side = side; M[k].needsUpdate = true; }
+    }
     hideHover(); invalidate();
   }
   function setFloor(f) {
@@ -169,7 +194,7 @@ export function createViewer(root, mode = 'full') {
   const T = (m, name, o = {}) => { m.map = name ? tex(name) : null; m.color.set(o.color ?? 0xffffff); if (o.rough !== undefined) m.roughness = o.rough; if (o.metal !== undefined) m.metalness = o.metal; };
   const MATS = {
     clad: {
-      teak: () => { T(M.clad, 'teak', { rough: .55 }); T(M.louvre, 'teakV', { rough: .5 }); },
+      teak: () => { T(M.clad, 'teak', { rough: .52 }); T(M.louvre, 'teakV', { rough: .48 }); },
       cedar: () => { T(M.clad, 'cedar', { rough: .6 }); T(M.louvre, 'cedarV', { rough: .55 }); },
       walnut: () => { T(M.clad, 'walnut', { rough: .5 }); T(M.louvre, 'walnutV', { rough: .5 }); },
       charred: () => { T(M.clad, 'charred', { rough: .8 }); T(M.louvre, 'charredV', { rough: .8 }); },
@@ -178,7 +203,7 @@ export function createViewer(root, mode = 'full') {
       brick: () => { T(M.clad, 'brick', { rough: .9 }); T(M.louvre, 'cedarV', { rough: .55 }); }
     },
     frame: {
-      marble: () => T(M.frame, 'marble', { rough: .28 }),
+      marble: () => T(M.frame, 'marble', { rough: .22 }),
       plaster: () => T(M.frame, 'plaster', { rough: .9 }),
       travertine: () => T(M.frame, 'travertine', { rough: .55 }),
       concrete: () => T(M.frame, 'concrete', { rough: .9 }),
@@ -186,14 +211,14 @@ export function createViewer(root, mode = 'full') {
       charcoal: () => T(M.frame, 'plaster', { color: 0x3a3a3c, rough: .7 })
     },
     mullion: {
-      black: () => T(M.mullion, null, { color: 0x2b2c2e, rough: .38, metal: .55 }),
+      black: () => T(M.mullion, null, { color: 0x2b2c2e, rough: .32, metal: .65 }),
       bronze: () => T(M.mullion, null, { color: 0x6b4e33, rough: .35, metal: .7 }),
       champagne: () => T(M.mullion, null, { color: 0xb59e7c, rough: .3, metal: .75 }),
       white: () => T(M.mullion, null, { color: 0xeeeeea, rough: .5, metal: .1 }),
       silver: () => T(M.mullion, null, { color: 0xb8bcc0, rough: .28, metal: .85 })
     },
     glass: {
-      clear: () => { M.glass.color.set(0xa9c3cb); M.glass.opacity = 0.3; M.glass.roughness = 0.04; M.glass.metalness = 0.15; },
+      clear: () => { M.glass.color.set(0xa9c3cb); M.glass.opacity = 0.3; M.glass.roughness = 0.03; M.glass.metalness = 0.18; },
       bronze: () => { M.glass.color.set(0x8a6a4a); M.glass.opacity = 0.42; M.glass.roughness = 0.04; M.glass.metalness = 0.2; },
       grey: () => { M.glass.color.set(0x5f666b); M.glass.opacity = 0.48; M.glass.roughness = 0.04; M.glass.metalness = 0.25; },
       blue: () => { M.glass.color.set(0x5e8aa8); M.glass.opacity = 0.42; M.glass.roughness = 0.02; M.glass.metalness = 0.45; },
@@ -209,11 +234,11 @@ export function createViewer(root, mode = 'full') {
       slate: () => { T(M.floorMarble, 'slate', { rough: .6 }); T(M.floorOak, 'slate', { rough: .6 }); }
     },
     timber: {
-      teak: () => { T(M.timber, 'teak', { color: 0xf0e6dc, rough: .6 }); T(M.deck, 'deck', { rough: .7 }); },
-      cedar: () => { T(M.timber, 'cedar', { rough: .6 }); T(M.deck, 'cedar', { rough: .7 }); },
-      walnut: () => { T(M.timber, 'walnut', { rough: .55 }); T(M.deck, 'walnutFloor', { rough: .65 }); },
-      charred: () => { T(M.timber, 'charred', { rough: .8 }); T(M.deck, 'charred', { rough: .85 }); },
-      white: () => { T(M.timber, 'plaster', { color: 0xf2f0ec, rough: .7 }); T(M.deck, 'ashFloor', { rough: .7 }); }
+      teak: () => { T(M.timber, 'teak', { color: 0xf0e6dc, rough: .58 }); T(M.deck, 'deck', { rough: .65 }); T(M.deckHouse, 'deck', { rough: .65 }); },
+      cedar: () => { T(M.timber, 'cedar', { rough: .6 }); T(M.deck, 'cedar', { rough: .7 }); T(M.deckHouse, 'cedar', { rough: .7 }); },
+      walnut: () => { T(M.timber, 'walnut', { rough: .55 }); T(M.deck, 'walnutFloor', { rough: .65 }); T(M.deckHouse, 'walnutFloor', { rough: .65 }); },
+      charred: () => { T(M.timber, 'charred', { rough: .8 }); T(M.deck, 'charred', { rough: .85 }); T(M.deckHouse, 'charred', { rough: .85 }); },
+      white: () => { T(M.timber, 'plaster', { color: 0xf2f0ec, rough: .7 }); T(M.deck, 'ashFloor', { rough: .7 }); T(M.deckHouse, 'ashFloor', { rough: .7 }); }
     },
     boundary: {
       stone: () => { T(M.wallSite, 'plaster', { rough: .92 }); T(M.stoneSite, 'stone', { rough: .86 }); },
@@ -222,24 +247,55 @@ export function createViewer(root, mode = 'full') {
       travertine: () => { T(M.wallSite, 'plaster', { rough: .92 }); T(M.stoneSite, 'travertine', { rough: .6 }); }
     }
   };
+  const MAT_TARGETS = {
+    clad: ['clad', 'louvre'],
+    frame: ['frame'],
+    mullion: ['mullion'],
+    glass: ['glass'],
+    floor: ['floorMarble', 'floorOak'],
+    timber: ['timber', 'deck', 'deckHouse'],
+    boundary: ['wallSite', 'stoneSite']
+  };
   function setMaterial(kind, val) {
+    const targets = MAT_TARGETS[kind] || [];
+    const hadMap = targets.map((k) => Boolean(M[k]?.map));
     MATS[kind][val]();
-    for (const m of Object.values(M)) m.needsUpdate = true;
+    targets.forEach((key, idx) => {
+      const m = M[key];
+      if (!m) return;
+      if (hadMap[idx] !== Boolean(m.map)) m.needsUpdate = true;
+    });
     root.querySelectorAll(`[data-mat="${kind}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.val === val)));
     invalidate();
   }
 
   /* ---------- camera moves ---------- */
+  function setOrtho(on) {
+    const targetCam = (on && full) ? orthoCamera : camera;
+    if (activeCamera === targetCam) return;
+    activeCamera = targetCam;
+    controls.object = activeCamera;
+    if (activeCamera === orthoCamera) {
+      orthoCamera.zoom = 1;
+      orthoCamera.position.set(...PRESETS.plan.pos);
+      orthoCamera.updateProjectionMatrix();
+      controls.target.set(...PRESETS.plan.tgt);
+      controls.update();
+    }
+    invalidate();
+  }
   function flyTo(pos, tgt, dur = 1.5) {
-    if (reduceMotion) { camera.position.set(...pos); controls.target.set(...tgt); controls.update(); invalidate(); return; }
-    S.tween = { t: 0, dur, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...tgt) };
+    if (reduceMotion) { activeCamera.position.set(...pos); controls.target.set(...tgt); controls.update(); invalidate(); return; }
+    S.tween = { t: 0, dur, p0: activeCamera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...tgt) };
   }
   function preset(name) {
     const p = PRESETS[name]; stopTour();
     if (name === 'plan') setFloor('L0');
     else if (S.floor !== 'all' && (S.planFloor || name === 'lobby' || name === 'street')) setFloor('all');
     S.planFloor = name === 'plan';
-    flyTo(p.pos, p.tgt);
+    setOrtho(name === 'plan');
+    if (activeCamera === orthoCamera) S.tween = null;
+    else flyTo(p.pos, p.tgt);
     root.querySelectorAll('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === name)));
   }
 
@@ -247,7 +303,7 @@ export function createViewer(root, mode = 'full') {
   function showStop(i) {
     S.tour = (i + TOUR.length) % TOUR.length; S.tourTimer = 0;
     const st = TOUR[S.tour];
-    setFloor(st.floor); S.cut = st.cut; syncCutInput(); applyLevels();
+    setFloor(st.floor); S.cut = S.cutTarget = st.cut; syncCutInput(); applyLevels();
     flyTo(st.pos, st.tgt, 2.2);
     caption.querySelector('p').textContent = st.cap;
     caption.querySelector('span').textContent = `${S.tour + 1} / ${TOUR.length}`;
@@ -263,7 +319,7 @@ export function createViewer(root, mode = 'full') {
   function pick(ev) {
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
+    ray.setFromCamera(ndc, activeCamera);
     const hits = ray.intersectObjects(proxies.filter(isShown), false);
     // ignore anything on the cut-away side
     return (hits.find((h) => h.point.z <= cutPlane.constant + 0.01) || {}).object || null;
@@ -308,7 +364,7 @@ export function createViewer(root, mode = 'full') {
   renderer.domElement.addEventListener('dblclick', (e) => {
     if (!full) return; const o = pick(e); if (!o) return;
     const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
-    const dir = camera.position.clone().sub(controls.target).normalize();
+    const dir = activeCamera.position.clone().sub(controls.target).normalize();
     flyTo(c.clone().add(dir.multiplyScalar(11)).toArray(), c.toArray(), 1.2);
   });
   controls.addEventListener('change', invalidate);
@@ -316,24 +372,43 @@ export function createViewer(root, mode = 'full') {
 
   /* ---------- labels ---------- */
   const pinData = ROOMS.filter((r) => r[4] === 'room').map((r) => ({ id: r[0], name: r[1], group: r[2], pos: new THREE.Vector3((r[3][0] + r[3][3]) / 2, r[3][1] + 1.6, (r[3][2] + r[3][5]) / 2) }));
+  // Six hotspots tell the house's story; the full label set is one toggle away.
+  const HOTSPOTS = ['living', 'lobby', 'kitchen', 'master', 'theatre', 'terrace'];
+  const flyToRoom = (o) => {
+    if (!o) return;
+    const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+    const dir = activeCamera.position.clone().sub(controls.target).normalize();
+    flyTo(c.clone().add(dir.multiplyScalar(12)).toArray(), c.toArray(), 1.3);
+  };
   function refreshPins() {
-    pinsLayer.innerHTML = S.labels ? pinData.map((p) => `<button type="button" class="x3d-pin" data-pin="${p.id}">${p.name}</button>`).join('') : '';
-    pinsLayer.querySelectorAll('[data-pin]').forEach((b) => b.addEventListener('click', () => { const o = proxies.find((x) => x.userData.id === b.dataset.pin); select(o); showHover(o); }));
+    if (S.labels) {
+      pinsLayer.innerHTML = pinData.map((p) => `<button type="button" class="x3d-pin" data-pin="${p.id}">${p.name}</button>`).join('');
+    } else if (full) {
+      pinsLayer.innerHTML = HOTSPOTS.map((id, i) => pinData.find((p) => p.id === id)).filter(Boolean)
+        .map((p, i) => `<button type="button" class="x3d-hot" data-pin="${p.id}" aria-label="${p.name}"><b>${i + 1}</b><span>${p.name}</span></button>`).join('');
+    } else {
+      pinsLayer.innerHTML = '';
+    }
+    pinsLayer.querySelectorAll('[data-pin]').forEach((b) => b.addEventListener('click', () => {
+      const o = proxies.find((x) => x.userData.id === b.dataset.pin);
+      select(o); showHover(o);
+      if (b.classList.contains('x3d-hot')) { stopTour(); flyToRoom(o); }
+    }));
     invalidate();
   }
   const v = new THREE.Vector3();
   function placePins() {
-    if (!S.labels) return;
+    if (!pinsLayer.firstChild) return;
     const w = stage.clientWidth, h = stage.clientHeight;
     pinsLayer.querySelectorAll('[data-pin]').forEach((el) => {
       const p = pinData.find((q) => q.id === el.dataset.pin);
       const g = H.groups[p.group];
       v.copy(p.pos); v.y += g.position.y;
       const shown = isShown(proxies.find((x) => x.userData.id === p.id)) && g.visible;
-      v.project(camera);
+      v.project(activeCamera);
       const on = shown && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && p.pos.z <= cutPlane.constant + 2;
       el.style.display = on ? '' : 'none';
-      if (on) el.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h}px) translate(-50%, -100%)`;
+      if (on) el.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h}px) ${el.classList.contains('x3d-hot') ? 'translate(-14px, -14px)' : 'translate(-50%, -100%)'}`;
     });
   }
 
@@ -347,13 +422,37 @@ export function createViewer(root, mode = 'full') {
   on('[data-light]', 'click', (e) => { const h = { day: 11, golden: 17.6, night: 19.6 }[e.currentTarget.dataset.light]; animateHour(h); });
   on('[data-x3d-in=hour]', 'input', (e) => setHour(Number(e.target.value)));
   on('[data-x3d=explode]', 'click', (e) => { S.explodeTarget = S.explodeTarget ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', String(!!S.explodeTarget)); if (S.explodeTarget && camera.position.y < 12) flyTo([28, 22, 30], [0, 7, 0]); });
-  on('[data-x3d-in=cut]', 'input', (e) => { S.cut = Number(e.target.value); applyLevels(); });
+  on('[data-x3d-in=cut]', 'input', (e) => { S.cutTarget = Number(e.target.value); if (reduceMotion) { S.cut = S.cutTarget; applyLevels(); } else invalidate(); });
   on('[data-floor]', 'click', (e) => { setFloor(e.currentTarget.dataset.floor); if (e.currentTarget.dataset.floor !== 'all' && camera.position.y < 14) flyTo([16, 22, 20], [0, LV(e.currentTarget.dataset.floor), 0]); });
   on('[data-x3d=labels]', 'click', (e) => { S.labels = !S.labels; e.currentTarget.setAttribute('aria-pressed', String(S.labels)); refreshPins(); });
+  function setQuality(q) {
+    S.quality = q;
+    const dpr = q === 'high' ? Math.min(devicePixelRatio || 1, 2.5) : q === 'standard' ? 1 : (full ? Math.min(devicePixelRatio || 1, 2) : Math.min(devicePixelRatio || 1, 1.5));
+    const sRes = q === 'high' ? Math.min(4096, maxTex) : q === 'standard' ? Math.min(1024, maxTex) : (full ? Math.min(2048, maxTex) : Math.min(1024, maxTex));
+    renderer.setPixelRatio(dpr);
+    if (sun.shadow.mapSize.x !== sRes) {
+      sun.shadow.mapSize.set(sRes, sRes);
+      sun.shadow.map?.dispose(); sun.shadow.map = null;
+    }
+    root.querySelectorAll('[data-quality]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.quality === q)));
+    resize();
+  }
+  on('[data-quality]', 'click', (e) => setQuality(e.currentTarget.dataset.quality));
   on('[data-mat]', 'click', (e) => setMaterial(e.currentTarget.dataset.mat, e.currentTarget.dataset.val));
-  on('[data-x3d=reset]', 'click', () => { stopTour(); S.explodeTarget = 0; S.cut = 1; syncCutInput(); setFloor('all'); setHour(11); syncHourInput(); preset('corner'); select(null); root.querySelector('[data-x3d=explode]')?.setAttribute('aria-pressed', 'false'); });
+  on('[data-x3d=reset]', 'click', () => {
+    stopTour(); hourAnim = null;
+    S.explodeTarget = 0; S.cutTarget = 1; S.cut = reduceMotion ? 1 : S.cut; syncCutInput();
+    S.labels = false; root.querySelector('[data-x3d=labels]')?.setAttribute('aria-pressed', 'false');
+    setFloor('all'); setHour(11); syncHourInput();
+    [['clad','teak'],['frame','marble'],['mullion','black'],['glass','clear'],['floor','mixed'],['timber','teak'],['boundary','stone']].forEach(([k, v]) => setMaterial(k, v));
+    preset('corner'); select(null);
+    root.querySelector('[data-x3d=explode]')?.setAttribute('aria-pressed', 'false');
+  });
   on('[data-x3d=fullscreen]', 'click', () => { document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.(); });
-  on('[data-x3d=snapshot]', 'click', () => { renderNow(); const a = document.createElement('a'); a.download = 'ds-concept-house.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); });
+  on('[data-x3d=snapshot]', 'click', () => {
+    renderNow();
+    exportCanvasToPDF(renderer.domElement, 'ds-concept-house.pdf');
+  });
   function LV(f) { return { L0: 0.5, L1: 3.8, L2: 7.1 }[f] || 3; }
   function syncCutInput() { const i = root.querySelector('[data-x3d-in=cut]'); if (i) i.value = S.cut; }
   function syncHourInput() { const i = root.querySelector('[data-x3d-in=hour]'); if (i) i.value = S.hour; }
@@ -362,13 +461,13 @@ export function createViewer(root, mode = 'full') {
 
   // keyboard: arrows orbit, +/- zoom
   renderer.domElement.addEventListener('keydown', (e) => {
-    const r = 0.08, off = camera.position.clone().sub(controls.target);
+    const r = 0.08, off = activeCamera.position.clone().sub(controls.target);
     const sph = new THREE.Spherical().setFromVector3(off);
     if (e.key === 'ArrowLeft') sph.theta -= r; else if (e.key === 'ArrowRight') sph.theta += r;
     else if (e.key === 'ArrowUp') sph.phi = Math.max(0.15, sph.phi - r); else if (e.key === 'ArrowDown') sph.phi = Math.min(1.5, sph.phi + r);
     else if (e.key === '+' || e.key === '=') sph.radius = Math.max(4, sph.radius * 0.9); else if (e.key === '-') sph.radius = Math.min(80, sph.radius * 1.1);
     else return;
-    e.preventDefault(); camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sph)); controls.update(); invalidate();
+    e.preventDefault(); activeCamera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sph)); controls.update(); invalidate();
   });
 
   /* ---------- size, visibility, loop ---------- */
@@ -376,6 +475,9 @@ export function createViewer(root, mode = 'full') {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
+    const halfH = 16, halfW = halfH * (w / h);
+    Object.assign(orthoCamera, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
+    orthoCamera.updateProjectionMatrix();
     // hero: shift the house to the right of the headline on wide screens
     const off = !full && w > 960 ? Number(root.dataset.offset || 0.2) : 0;
     if (off) camera.setViewOffset(w, h, -w * off, 0, w, h); else camera.clearViewOffset();
@@ -387,9 +489,10 @@ export function createViewer(root, mode = 'full') {
   const ro = new ResizeObserver(resize); ro.observe(stage);
   const io = new IntersectionObserver(([en]) => { S.visible = en.isIntersecting; if (S.visible) invalidate(); }, { rootMargin: '100px' });
   io.observe(root);
-  document.addEventListener('fullscreenchange', () => { root.classList.toggle('x3d-fs', document.fullscreenElement === root); setTimeout(resize, 50); });
+  const onFullscreenChange = () => { root.classList.toggle('x3d-fs', document.fullscreenElement === root); setTimeout(resize, 50); };
+  document.addEventListener('fullscreenchange', onFullscreenChange);
 
-  function renderNow() { renderer.render(scene, camera); placePins(); S.dirty = false; }
+  function renderNow() { renderer.render(scene, activeCamera); placePins(); S.dirty = false; }
   let last = performance.now(), frames = 0, acc = 0; const stats = { fps: 0, ms: 0 };
   let raf = 0;
   function loop(now) {
@@ -399,10 +502,11 @@ export function createViewer(root, mode = 'full') {
     let animating = false;
     if (S.tween) {
       const tw = S.tween; tw.t += dt / tw.dur; const k = ease(Math.min(1, tw.t));
-      camera.position.lerpVectors(tw.p0, tw.p1, k); controls.target.lerpVectors(tw.t0, tw.t1, k);
+      activeCamera.position.lerpVectors(tw.p0, tw.p1, k); controls.target.lerpVectors(tw.t0, tw.t1, k);
       if (tw.t >= 1) S.tween = null; animating = true;
     }
     if (Math.abs(S.explode - S.explodeTarget) > 0.001) { S.explode += Math.sign(S.explodeTarget - S.explode) * Math.min(Math.abs(S.explodeTarget - S.explode), dt * (reduceMotion ? 99 : 1.1)); applyLevels(); animating = true; }
+    if (Math.abs(S.cut - S.cutTarget) > 0.001) { S.cut += Math.sign(S.cutTarget - S.cut) * Math.min(Math.abs(S.cutTarget - S.cut), dt * (reduceMotion ? 99 : 2.6)); applyLevels(); animating = true; }
     if (hourAnim) { hourAnim.t = Math.min(1, hourAnim.t + dt / 1.6); setHour(lerp(hourAnim.from, hourAnim.to, ease(hourAnim.t))); syncHourInput(); if (hourAnim.t >= 1) hourAnim = null; animating = true; }
     if (S.tour >= 0 && !reduceMotion) { S.tourTimer += dt; if (S.tourTimer > 7.5 && !S.tween) showStop(S.tour + 1); }
     if (controls.update()) animating = true;
@@ -410,15 +514,34 @@ export function createViewer(root, mode = 'full') {
     if (animating || S.dirty) {
       const t0 = performance.now();
       M.water.map.offset.x = now * 0.000015; M.water.map.offset.y = now * 0.00001;
+      M.waterHouse.map.offset.copy(M.water.map.offset);
       renderNow();
       frames++; acc += performance.now() - t0;
-      if (frames >= 30) { stats.ms = acc / frames; frames = 0; acc = 0; }
+      if (frames >= 30) {
+        stats.ms = acc / frames; frames = 0; acc = 0;
+        if (S.quality === 'auto' && stats.ms > 38 && renderer.getPixelRatio() > 1) {
+          renderer.setPixelRatio(1);
+          if (sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+          resize();
+        }
+      }
     }
   }
 
   /* ---------- start ---------- */
-  setHour(S.hour); applyLevels(); resize();
-  if (full) select(null);
+  setHour(S.hour); applyLevels(); resize(); refreshPins();
+  if (full) {
+    select(null);
+    // Pre-upload material textures to GPU during idle frames so swatch switching is instant
+    const texNames = [...new Set(MAT_UI.flatMap(([, , opts]) => opts.map(([, , sw]) => sw)).filter((sw) => !sw.startsWith('#')))];
+    let ti = 0;
+    const warmNext = () => {
+      if (ti >= texNames.length || !renderer.initTexture) return;
+      renderer.initTexture(tex(texNames[ti++]));
+      if (ti < texNames.length) setTimeout(warmNext, 24);
+    };
+    setTimeout(warmNext, 400);
+  }
   requestAnimationFrame((t) => { last = t; loop(t); });
   requestAnimationFrame(() => { loader.classList.add('x3d-done'); setTimeout(() => loader.remove(), 700); });
 
@@ -426,13 +549,27 @@ export function createViewer(root, mode = 'full') {
     renderer, scene, camera, controls, stats, H, M, S,
     preset, setHour, setFloor, setMaterial, startTour, stopTour, showStop,
     select: (o) => select(typeof o === 'string' ? proxies.find((x) => x.userData.id === o) || null : o),
-    jump: (n) => { const p = PRESETS[n]; S.tween = null; if (n === 'plan') setFloor('L0'); else if (S.planFloor) setFloor('all'); S.planFloor = n === 'plan'; camera.position.set(...p.pos); controls.target.set(...p.tgt); controls.update(); invalidate(); },
+    jump: (n) => { const p = PRESETS[n]; S.tween = null; if (n === 'plan') setFloor('L0'); else if (S.planFloor) setFloor('all'); S.planFloor = n === 'plan'; setOrtho(n === 'plan'); activeCamera.position.set(...p.pos); controls.target.set(...p.tgt); controls.update(); invalidate(); },
     explode: (on1) => { S.explodeTarget = on1 ? 1 : 0; },
     cut: (v1) => { S.cut = v1; syncCutInput(); applyLevels(); },
     labels: (on1) => { S.labels = !!on1; refreshPins(); },
     proxies,
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, parts: H.parts, ms: stats.ms }),
-    dispose() { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); renderer.dispose(); pmrem.dispose(); scene.traverse((o) => { o.geometry?.dispose(); }); root.innerHTML = ''; }
+    dispose() {
+      cancelAnimationFrame(raf);
+      ro.disconnect(); io.disconnect();
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      controls.dispose();
+      if (scene.environment) scene.environment.dispose();
+      scene.traverse((o) => {
+        o.geometry?.dispose();
+        const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+        for (const mat of mats) mat.dispose?.();
+      });
+      renderer.dispose(); pmrem.dispose();
+      delete root.__x3d;
+      root.innerHTML = '';
+    }
   };
   root.__x3d = api;
   return api;
@@ -472,7 +609,10 @@ function template(full) {
       <section><h4>Explore</h4>
         <div class="x3d-grid2">${btn('data-x3d="explode"', 'Explode levels')}${btn('data-x3d="labels"', 'Room labels')}</div>
         <label class="x3d-label">Cut-away <input type="range" min="0" max="1" step="0.01" value="1" data-x3d-in="cut" aria-label="Cut-away position"></label>
+        <span class="x3d-sublabel">Floor level</span>
         <div class="x3d-grid4">${btn('data-floor="all"', 'All', true)}${btn('data-floor="L0"', 'Ground')}${btn('data-floor="L1"', 'First')}${btn('data-floor="L2"', 'Second')}</div>
+        <span class="x3d-sublabel">Render quality</span>
+        <div class="x3d-grid3">${btn('data-quality="auto"', 'Auto', true)}${btn('data-quality="standard"', 'Standard')}${btn('data-quality="high"', 'High')}</div>
       </section>
       <section><h4>Materials</h4>
         ${MAT_UI.map(([kind, title, opts]) => `<div class="x3d-mats"><span>${title}</span><div>${opts.map(([val, label, sw], k) => swatch(kind, val, label, sw, k === 0)).join('')}</div></div>`).join('')}
@@ -497,4 +637,63 @@ const MAT_UI = [
 function swatch(kind, val, label, sw, pressed = false) {
   const attr = sw.startsWith('#') ? `style="background:${sw}"` : `data-tex="${sw}"`;
   return `<button type="button" class="x3d-sw" data-mat="${kind}" data-val="${val}" aria-pressed="${pressed}" title="${label}"><i ${attr}></i><span>${label}</span></button>`;
+}
+
+/** Export the rendered WebGL canvas as a clean A4 landscape PDF architectural sheet. */
+function exportCanvasToPDF(canvas, filename = 'ds-concept-house.pdf') {
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+  const b64 = dataUrl.split(',')[1];
+  const binStr = atob(b64);
+  const imgBytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+
+  const imgW = canvas.width || 1600, imgH = canvas.height || 1000;
+  const pageW = 841.89, pageH = 595.28; // A4 landscape in points
+  const pad = 28, footerH = 34;
+  const maxW = pageW - pad * 2, maxH = pageH - pad * 2 - footerH;
+  const scale = Math.min(maxW / imgW, maxH / imgH);
+  const drawW = imgW * scale, drawH = imgH * scale;
+  const drawX = (pageW - drawW) / 2;
+  const drawY = pad + footerH + (maxH - drawH) / 2;
+
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const offsets = [0];
+  const pushStr = (s) => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBytes = (b) => { chunks.push(b); offset += b.length; };
+
+  const contentStream = [
+    'q',
+    '0.973 0.969 0.961 rg', `0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)} re f`,
+    '0.478 0.180 0.361 RG 1.2 w', `${pad} ${pad + footerH - 8} m ${pageW - pad} ${pad + footerH - 8} l S`,
+    'BT /F1 9 Tf 0.110 0.102 0.106 rg', `${pad} ${pad + 8} Td (D.S. DESIGN SENSE LLP  |  THE DS CONCEPT HOUSE  |  3D ARCHITECTURAL VIEW) Tj ET`,
+    'BT /F1 8 Tf 0.384 0.369 0.361 rg', `${pageW - pad - 96} ${pad + 8} Td (N.T.S.  |  A4 SHEET) Tj ET`,
+    `q ${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm /Im0 Do Q`,
+    'Q'
+  ].join('\n');
+
+  pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  offsets.push(offset); pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets.push(offset); pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  offsets.push(offset); pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> /Font << /F1 5 0 R >> >> /Contents 6 0 R >>\nendobj\n`);
+  offsets.push(offset);
+  pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+  pushBytes(imgBytes);
+  pushStr('\nendstream\nendobj\n');
+  offsets.push(offset); pushStr('5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n');
+  offsets.push(offset); pushStr(`6 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`);
+
+  const xrefStart = offset;
+  pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+  for (let i = 1; i < offsets.length; i++) pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+  pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+  const blob = new Blob(chunks, { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.download = filename;
+  a.href = url;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }

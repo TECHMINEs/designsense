@@ -27,6 +27,7 @@ Run:  python3 build.py
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -48,16 +49,39 @@ SITE = {
 
 NAV = [
     ('index', 'Home', 'index.html'),
-    ('about', 'About', 'about.html'),
+    ('about', 'Studio', 'about.html'),
+    ('portfolio', 'Work', 'portfolio.html'),
     ('services', 'Services', 'services.html'),
-    ('speciality', 'Speciality', 'speciality.html'),
-    ('portfolio', 'Portfolio', 'portfolio.html'),
+    ('speciality', 'Vaastu & craft', 'speciality.html'),
     ('explore', 'Explore 3D', 'explore.html'),
     ('contact', 'Contact', 'contact.html'),
 ]
 
+# The walk through the site, one drawing sheet to the next.
+JOURNEY = [
+    ('index', 'A-01', 'The first sheet', 'Back to the beginning'),
+    ('about', 'A-02', 'Studio', 'Who we are, since 2001'),
+    ('portfolio', 'A-05', 'Work', 'Projects across nine sectors'),
+    ('services', 'A-03', 'Services', 'Six services, one studio'),
+    ('speciality', 'A-04', 'Vaastu & craft', 'Vaastu, styles and materials'),
+    ('explore', 'A-06', 'Explore 3D', 'Walk through the concept house'),
+    ('contact', 'A-07', 'Contact', 'Draw your brief, visit the studio'),
+]
+
+
+def next_sheet(current: str, rel: str) -> str:
+    keys = [j[0] for j in JOURNEY]
+    if '/' in rel or current not in keys:
+        return ''
+    nxt = JOURNEY[(keys.index(current) + 1) % len(JOURNEY)]
+    href = dict((k, h) for k, _l, h in NAV)[nxt[0]]
+    return (f'<nav class="next-sheet" aria-label="Next page"><div class="wrap"><a href="{href}" data-cursor="Next">'
+            f'<span class="mono">Next sheet · {nxt[1]}</span><strong>{e(nxt[2])}</strong><em>{e(nxt[3])}</em>'
+            f'<span class="ns-arr" aria-hidden="true">{ARROW}</span></a></div></nav>')
+
 # ---------------------------------------------------------------------------
-# The nine sectors and every project the firm lists on its own website.
+# The nine sectors, every project the firm lists on its own website, and the photo-led
+# projects from the studio's own photographs (captions describe only what each photo shows).
 # Wording follows the firm's published project notes, lightly edited.
 # ---------------------------------------------------------------------------
 SECTORS = [
@@ -81,37 +105,44 @@ SECTORS = [
          line='Considered planning for places shared by many households.',
          intro='Group housing and family residences across India and in the UK, from layouts and shared amenities to new elevations for existing sites.',
          consider=['Housing layouts and unit planning', 'Shared amenities and circulation', 'New elevations for existing buildings', 'Coordination with consultants on site'],
-         images=[('residence-side.jpg', 'Side view render of a residence by the studio')]),
+         images=[('classical-elevation-concept.jpg', 'A new elevation proposed for an existing home in Greater Kailash, 3D concept'),
+                 ('clients/shristi-3.jpg', 'Shristi Group Housing, Jaipur: aerial view of the layout')]),
     dict(slug='retail-clinics', no='04', name='Showrooms & clinics', short='Showrooms',
          line='Clear, welcoming spaces for customers and visitors.',
          intro='Showrooms and clinics planned around the customer: how people arrive, browse and pause, with lighting that sells the product and finishes that last.',
          consider=['Customer journeys and display', 'Lighting focused on the product', 'Glass and mirror to open up the space', 'Durable, easy-care finishes'],
-         images=[]),
+         images=[('expo-showroom-display-2.jpg', 'Arcade showroom: backlit shelving and walnut-finish panels, on completion'),
+                 ('clients/gp-saree-1.jpg', 'G.P. Saree Showroom, Chandni Chowk: the showroom in use')]),
     dict(slug='institutional', no='05', name='Institutional', short='Institutional',
          line='Durable, legible environments for learning and public use.',
          intro='Schools, colleges and technical institutes: buildings that are easy to find your way around, hard-wearing and pleasant to spend a working day in.',
          consider=['Campus and building planning', 'Wayfinding and circulation', 'Hard-wearing material strategy', 'Phased delivery on live sites'],
-         images=[]),
+         images=[('clients/gnps-2.jpg', 'Greater Noida Public School: entrance hall with a timber coffered ceiling, 3D concept'),
+                 ('clients/vivekananda-2.jpg', 'Vivekananda College, Sohna: the campus front, 3D concept')]),
     dict(slug='commercial', no='06', name='Commercial', short='Commercial',
          line='Workable buildings and interiors for changing businesses.',
          intro='Towers, business parks, a cineplex and restaurant interiors: commercial buildings that work for owners, tenants and visitors alike.',
          consider=['Commercial planning and frontage', 'Building design and elevations', 'Tenant and visitor circulation', 'Delivery coordination'],
-         images=[]),
+         images=[('clients/business-park-1.jpg', 'Business Park, NH-2 Faridabad: aerial view, 3D concept'),
+                 ('clients/moon-cineplex-1.jpg', 'Moon Cineplex, Khurja: the glazed atrium, 3D concept')]),
     dict(slug='hospitality', no='07', name='Hotels & resorts', short='Hotels',
          line='Memorable guest experiences grounded in practical operations.',
          intro='Hotels and resorts where every room can have its own character, without losing sight of how housekeeping, service and maintenance run day to day.',
          consider=['Guest experience and arrival', 'Room and suite planning', 'Interior identity for each room type', 'Joinery that hides the technology'],
-         images=[]),
+         images=[('clients/meradan-1.jpg', 'Meradan Grand, Varanasi: a suite, 3D concept'),
+                 ('clients/lav-laxmi-2.jpg', 'Lav Laxmi Resorts, Haridwar: pools and landscape, 3D concept')]),
     dict(slug='workplaces', no='08', name='Offices & call centres', short='Offices',
          line='Focused, flexible settings for teams and organisations.',
          intro='Company offices and call centres planned around the work: clear zones, lighting where it is needed and modular systems that can change with the team.',
          consider=['Office planning and zoning', 'Selective, task-focused lighting', 'Modular workstations and storage', 'A colour accent to lift the mood'],
-         images=[]),
+         images=[('office-workstations-2.jpg', 'Office building: workstation bays under a grid ceiling, on site'),
+                 ('clients/delhi-call-centre-2.jpg', 'Delhi Call Centre, Pusa Road: the operations floor, 3D concept')]),
     dict(slug='culture-expo', no='09', name='Religious, cultural & expo', short='Culture & expo',
          line='Spaces that give people a reason to gather and explore.',
          intro='Temples, a mandir and exhibition stands: places built for gatherings, ceremony and display, where proportion and craft matter.',
          consider=['Visitor flow and gathering spaces', 'Proportion and traditional detail', 'Exhibition stands built to travel', 'Craft and material expression'],
-         images=[]),
+         images=[('clients/lal-bawa-ji-2.jpg', 'Shri Lal Bawa Ji Maharaj Temple, Vrindavan, 3D concept'),
+                 ('clients/ultimate-mats-1.jpg', 'Ultimate mats exhibition stall, Bangalore, 3D concept')]),
 ]
 
 ON_REQUEST = 'Project notes are available on request.'
@@ -128,6 +159,14 @@ PROJECTS = [
     dict(sector='residential-interiors', name='Gupta Residence', client='Mr. Vinod Gupta', place='Charmwood Village, Eros Garden'),
     dict(sector='residential-interiors', name='Kishore Residence', client='Mr. Jagat Kishore', place='Varanasi'),
     dict(sector='residential-interiors', name='Jain Residence', client='Mr. Neeraj Jain', place=''),
+    dict(sector='residential-interiors', name='Family apartment interiors', client='', place='',
+         note='3D concepts for the drawing room, the partition between the drawing and living rooms, the media wall and the dining area, with the finished family lounge.',
+         photos=[('aj-living-built.jpg', 'The family lounge, completed'),
+                 ('aj-living-sliding-door.jpg', 'Sliding door from the lobby, mocha brown finish · 3D concept'),
+                 ('aj-living-partition.jpg', 'Drawing and living room partition · 3D concept'),
+                 ('aj-drawing-room-1.jpg', 'Drawing room · 3D concept'),
+                 ('aj-drawing-room-2.jpg', 'Drawing room wall decor and furniture · 3D concept'),
+                 ('aj-dining-concept.jpg', 'Dining table in Italian marble · 3D concept')]),
     # Residential architecture
     dict(sector='residential-architecture', name='Private Residence', client='Private client', place='Faridabad, Haryana',
          brief='A family home on three levels with a lift, a double-height lobby, a home theatre, a jacuzzi bath, a puja room and gardens on two levels.',
@@ -135,6 +174,13 @@ PROJECTS = [
          link=('work/private-residence.html', 'Read the case study')),
     dict(sector='residential-architecture', name='Pranav Farmhouse', client='', place='Gurgaon'),
     dict(sector='residential-architecture', name='Residential design', client='', place=''),
+    dict(sector='residential-architecture', name='Residence in Pitampura', client='', place='Pitampura, New Delhi',
+         note='A four-storey street elevation in dark stone, timber and glass, the front boundary concept, the cantilevered balconies on site and the roof terrace under a timber pergola.',
+         photos=[('pitampura-elevation.jpg', 'Street elevation, night view · 3D concept'),
+                 ('as-residence-elevation.jpg', 'Front boundary and gate · 3D concept'),
+                 ('pitampura-facade-built.jpg', 'Balconies and timber soffits, on site'),
+                 ('terrace-pergola-1.jpg', 'Roof terrace with a timber pergola and stone cladding'),
+                 ('terrace-pergola-2.jpg', 'Pergola on steel columns over the terrace deck')]),
     # Housing & residential
     dict(sector='housing', name='Shristi Group Housing', client='', place='Jaipur'),
     dict(sector='housing', name='BG Housing', client='', place='Sohna, Gurgaon'),
@@ -143,6 +189,15 @@ PROJECTS = [
     dict(sector='housing', name='Batra Residence', client='Mr. R.K. Batra', place='Sector 37, Faridabad'),
     dict(sector='housing', name='Residence in Coventry', client='Mr. Rakesh (Bobby)', place='Poppy Field Court, Coventry, UK'),
     dict(sector='housing', name='New elevation design', client='', place='Bhopal'),
+    dict(sector='housing', name='New elevation, Greater Kailash', client='', place='Greater Kailash, New Delhi',
+         note='A new elevation for an existing classical home, shown as the studio\'s 3D proposal alongside photographs of the house as surveyed: the street front, the stair hall and the arched rooms.',
+         photos=[('classical-elevation-concept.jpg', 'The proposed elevation · 3D concept'),
+                 ('classical-facade.jpg', 'The street front as surveyed'),
+                 ('classical-lobby-stair.jpg', 'The stair hall as surveyed'),
+                 ('classical-spiral-stair.jpg', 'The spiral stair as surveyed'),
+                 ('classical-stair-dome.jpg', 'Looking up the stairwell to the dome'),
+                 ('classical-arched-hall.jpg', 'Arched openings off the upper hall'),
+                 ('classical-conservatory.jpg', 'The arched garden room as surveyed')]),
     # Showrooms & clinics
     dict(sector='retail-clinics', name='G.P. Saree Showroom', client='', place='Chandni Chowk, Delhi',
          brief='A two-storey showroom of 3,000 sq ft on the ground and second floors.',
@@ -153,6 +208,23 @@ PROJECTS = [
          concept='From the entrance, a glass door gives a view of the whole showroom, and the full height of the room is used for display.'),
     dict(sector='retail-clinics', name="Dr Gangwani's Clinic", client='', place='Paschim Vihar, Delhi'),
     dict(sector='retail-clinics', name='Liberty Shoe Showroom', client='', place='Agra'),
+    dict(sector='retail-clinics', name='Arcade showroom fit-out', client='', place='',
+         note='A shop fitted out inside a commercial arcade: glazed shopfronts, walnut-finish panels that open out into display shelving, backlit niches and a manager\'s cabin, shown before and after.',
+         photos=[('expo-showroom-front.jpg', 'The finished showroom from the arcade'),
+                 ('expo-showroom-display-2.jpg', 'Backlit shelving under a crystal pendant'),
+                 ('expo-showroom-display-3.jpg', 'Display table and walnut-finish panels'),
+                 ('expo-showroom-display-1.jpg', 'A panel opened out as display shelving'),
+                 ('expo-cabin-interior.jpg', 'Cabin and fitted wall units'),
+                 ('expo-showroom-entry.jpg', 'Through the entrance door'),
+                 ('expo-facade-signage.jpg', 'Shopfront signage along the arcade'),
+                 ('expo-corridor-1.jpg', 'The glazed shopfronts before fit-out'),
+                 ('expo-corridor-2.jpg', 'Arcade frontage before fit-out'),
+                 ('expo-corridor-vertical.jpg', 'Looking down the arcade')]),
+    dict(sector='retail-clinics', name='Cotton Leather Udyog shopfront', client='', place='',
+         note='Two options for a shop front, drawn with heights and materials: vertical blue fins over a timber-framed shopfront, or framed glazing with timber cladding. The last photograph shows the front during construction.',
+         photos=[('cotton-leather-elevation-1.jpg', 'Front elevation, option one · drawing'),
+                 ('cotton-leather-elevation-2.jpg', 'Front elevation, option two · drawing'),
+                 ('cotton-leather-site.jpg', 'The front during construction')]),
     # Institutional
     dict(sector='institutional', name='Greater Noida Public School', client='', place='Sector 37, Greater Noida'),
     dict(sector='institutional', name='Vivekananda College', client='', place='Sohna, Gurgaon'),
@@ -175,10 +247,43 @@ PROJECTS = [
          concept='Straight-line forms and wood tones, with a dash of turquoise to spread positivity. Lighting is focused on the work zones, and dramatically lit niches break up the plain walls.'),
     dict(sector='workplaces', name='WHAI EXIM Pvt Ltd', client='', place='Sector 5, IMT Manesar, Gurgaon'),
     dict(sector='workplaces', name='Delhi Call Centre', client='', place='Pusa Road, New Delhi'),
+    dict(sector='workplaces', name='Office building, inside and out', client='', place='',
+         note='An office building with a tiled facade, arched windows and a blue composite-panel bay, followed inside by cabins, partitions and workstation bays, photographed from construction to fit-out.',
+         photos=[('commercial-building-facade.jpg', 'The completed facade'),
+                 ('commercial-acp-detail.jpg', 'Composite-panel arch detail'),
+                 ('commercial-site-scaffolding.jpg', 'The building under construction'),
+                 ('office-arched-windows-site.jpg', 'Arched windows in the open office, before fit-out'),
+                 ('office-partitions-site.jpg', 'Cabin partitions being installed'),
+                 ('office-workstations-1.jpg', 'Workstation bay with acoustic partitions'),
+                 ('office-workstations-2.jpg', 'Open-plan workstations under a grid ceiling'),
+                 ('office-cabin.jpg', 'A finished cabin with a timber-framed window')]),
     # Religious, cultural & expo
     dict(sector='culture-expo', name='Shri Lal Bawa Ji Maharaj Temple', client='', place='Vrindavan'),
     dict(sector='culture-expo', name='Tilpat Sai Mandir', client='', place='Faridabad'),
     dict(sector='culture-expo', name='Ultimate mats exhibition stall', client='', place='Bangalore'),
+    dict(sector='culture-expo', name='Temple in carved sandstone', client='', place='',
+         note='A completed temple in carved pink sandstone and white marble: sculpted niches and pillars, an elephant at the steps, a domed chhatri with jali screens, and a prayer hall with an inlaid marble medallion leading to the sanctum.',
+         photos=[('temple-prayer-hall.jpg', 'The prayer hall and the sanctum'),
+                 ('temple-chhatri-dome.jpg', 'Domed chhatri over carved jali screens'),
+                 ('temple-elephant.jpg', 'Carved sandstone elephant beside the steps'),
+                 ('temple-deity-niche.jpg', 'A deity in a carved wall niche'),
+                 ('temple-carved-pillar.jpg', 'Scrollwork carved into a sandstone pillar'),
+                 ('temple-column-base.jpg', 'Fluted column on a carved base'),
+                 ('temple-entrance.jpg', 'The entrance, with carved door surrounds'),
+                 ('temple-forecourt-gate.jpg', 'Forecourt paving and the entrance gate'),
+                 ('temple-jali-screen.jpg', 'Jali screen along the side walk'),
+                 ('temple-marble-pillar.jpg', 'Carved white marble pillar in the hall'),
+                 ('temple-sanctum.jpg', 'The sanctum under carved marble arches'),
+                 ('temple-hall-view.jpg', 'The hall towards the side doors'),
+                 ('temple-hall-jali.jpg', 'Marble jali window in the hall')]),
+    dict(sector='culture-expo', name='Sawai Dham Ashram gateway', client='', place='Agra',
+         note='A new gateway for an ashram campus: the studio\'s 3D side elevation of the carved sandstone frontage, with photographs of the existing gatehouse, courtyard, temple and entrance portal.',
+         photos=[('ashram-elevation-concept.jpg', 'Side elevation of the proposed gateway · 3D concept'),
+                 ('ashram-gatehouse.jpg', 'The existing gatehouse'),
+                 ('ashram-gatehouse-side.jpg', 'The gatehouse from the side'),
+                 ('ashram-courtyard-1.jpg', 'Buildings along the courtyard'),
+                 ('ashram-temple-dome.jpg', 'The temple across the courtyard'),
+                 ('ashram-portal-built.jpg', 'Carved entrance portal')]),
 ]
 
 PHOTO_SLUG = {
@@ -196,6 +301,8 @@ PHOTO_SLUG = {
 }
 _CLIENT_PHOTOS = json.loads((HERE / 'src' / 'clients.json').read_text())
 for _p in PROJECTS:
+    if 'photos' in _p:
+        continue   # photo-led projects list their own captioned photos
     _slug = PHOTO_SLUG.get(_p['name'])
     _p['photos'] = [f'clients/{n}.jpg' for n, _w, _h in _CLIENT_PHOTOS.get(_slug, [])] if _slug else []
     if _p['name'] == 'Private Residence':
@@ -233,7 +340,7 @@ def image_size(path: Path):
 def project_card(p: dict, show_sector: bool) -> str:
     """A client feature: the firm's notes on one side, a photo gallery on the other."""
     s = SECTOR_BY_SLUG[p['sector']]
-    has_notes = bool(p.get('brief') or p.get('concept'))
+    has_notes = bool(p.get('brief') or p.get('concept') or p.get('note'))
     meta = []
     if p.get('client'):
         meta.append(f'<span><b>Client</b>{e(p["client"])}</span>')
@@ -246,6 +353,8 @@ def project_card(p: dict, show_sector: bool) -> str:
         body.append(f'<div class="pn-block"><h4>Project brief</h4><p>{e(p["brief"])}</p></div>')
     if p.get('concept'):
         body.append(f'<div class="pn-block"><h4>Concept</h4><p>{e(p["concept"])}</p></div>')
+    if p.get('note'):
+        body.append(f'<div class="pn-block"><h4>In the photographs</h4><p>{e(p["note"])}</p></div>')
     if p.get('usp'):
         items = ''.join(f'<li>{e(u)}</li>' for u in p['usp'])
         body.append(f'<div class="pn-block"><h4>Highlights</h4><ul class="ticks">{items}</ul></div>')
@@ -254,16 +363,19 @@ def project_card(p: dict, show_sector: bool) -> str:
     if p.get('link'):
         href, label = p['link']
         body.append(f'<a class="link-line" href="{href}">{e(label)} {ARROW}</a>')
-    photos = p.get('photos') or []
+    photos = [ph if isinstance(ph, tuple) else (ph, '') for ph in (p.get('photos') or [])]
     gallery = ''
     if photos:
-        alt = f'{p["name"]}, {s["name"].lower()} by D.S. Design Sense'
+        first, first_cap = photos[0]
+        alt = f'{p["name"]}: {first_cap}' if first_cap else f'{p["name"]}, {s["name"].lower()} by D.S. Design Sense'
         thumbs = ''.join(
-            f'<button type="button" class="pf-thumb{" on" if k == 0 else ""}" data-full="assets/{ph}" aria-label="Show photo {k + 1} of {len(photos)}">'
-            f'<img src="assets/{ph}" alt=""></button>' for k, ph in enumerate(photos))
+            f'<button type="button" class="pf-thumb{" on" if k == 0 else ""}" data-full="assets/{ph}"'
+            f'{f" data-cap={chr(34)}{e(cap)}{chr(34)}" if cap else ""} aria-pressed="{"true" if k == 0 else "false"}" aria-label="Show photo {k + 1} of {len(photos)}{": " + e(cap) if cap else ""}">'
+            f'<img src="assets/{ph}" alt=""></button>' for k, (ph, cap) in enumerate(photos))
         gallery = (f'<div class="pf-gallery" data-cgal data-title="{e(p["name"])}">'
-                   f'<button type="button" class="pf-main" aria-label="Enlarge photo of {e(p["name"])}" data-cursor="View">'
-                   f'<img src="assets/{photos[0]}" alt="{e(alt)}"><span class="pf-count">01 / {len(photos):02d}</span></button>'
+                   f'<button type="button" class="pf-main" aria-label="Enlarge photos of {e(p["name"])}" data-cursor="View">'
+                   f'<img src="assets/{first}" alt="{e(alt)}"><span class="pf-count">01 / {len(photos):02d}</span>'
+                   f'<span class="pf-cap">{e(first_cap)}</span></button>'
                    f'<div class="pf-thumbs">{thumbs}</div></div>')
     cls = 'pfeature' + ('' if photos else ' no-photos')
     return (f'<article class="{cls}" data-sector="{s["slug"]}">'
@@ -304,7 +416,8 @@ def block_clients(_arg: str) -> str:
             f'<div class="marquee-track"><div class="marquee-group">{"".join(items)}</div></div></div>')
 
 
-BLOCKS = {'projects': block_projects, 'sectors': block_sectors, 'clients': block_clients, 'cta': lambda _a: CTA_DEFAULT}
+BLOCKS = {'projects': block_projects, 'sectors': block_sectors, 'clients': block_clients, 'cta': lambda _a: CTA_DEFAULT,
+          'projectcount': lambda _a: str(len(PROJECTS))}
 
 
 def expand_blocks(html: str) -> str:
@@ -328,7 +441,7 @@ def sector_page(i: int, s: dict) -> tuple[dict, str]:
     body = f'''
 <section class="page-lead sector-lead">
   <div class="wrap">
-    <p class="crumbs"><a href="index.html">Home</a> / <a href="portfolio.html#sectors">Portfolio</a> / Sector {s["no"]}</p>
+    <p class="crumbs"><a href="index.html">Home</a> / <a href="portfolio.html#sectors">Work</a> / Sector {s["no"]}</p>
     <div class="sl-grid">
       <div>
         <span class="label">Sector {s["no"]} · {n} project{"s" if n != 1 else ""}</span>
@@ -379,9 +492,9 @@ CTA_DEFAULT = '''
 <section class="cta-big">
   <div class="wrap">
     <div>
-      <span class="label">Start something</span>
-      <h2 data-split>Let's make space<br>for what <em>matters</em>.</h2>
-      <p>Every project starts with a conversation about people, place and possibility.</p>
+      <span class="label">Begin</span>
+      <h2 data-split>Bring the plot.<br>We'll bring the <em>pencil</em>.</h2>
+      <p>A first meeting needs no finished brief: a site, a sense of how you live, and a conversation at our studio in Faridabad.</p>
       <div class="contacts"><a href="tel:+911294199722">+91 129 419 9722</a><a href="mailto:info@designsense.co.in">info@designsense.co.in</a></div>
     </div>
     <a class="orb" href="contact.html" data-magnetic="0.25" aria-label="Start your project on the contact page">
@@ -481,6 +594,7 @@ def head(meta: dict, has_x3d: bool) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{{if(localStorage.getItem("ds-theme")==="dark")document.documentElement.dataset.theme="dark"}}catch(e){{}}</script>
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#7a2e5c">
@@ -514,6 +628,7 @@ def masthead(current: str) -> str:
       <img class="lockup-logo" src="assets/ds-logo.svg" alt="" width="344" height="262" data-eager>
       <span class="lockup-text"><strong>{SITE["name"]}</strong><span class="tag">Architects <i>|</i> Interior Designers <i>|</i> Project Managers</span></span>
     </a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to night mode" data-cursor="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="tt-sun" cx="12" cy="12" r="4.2"/><path class="tt-rays" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/><path class="tt-moon" d="M19.5 14.2A7.6 7.6 0 0 1 9.8 4.5a7.6 7.6 0 1 0 9.7 9.7Z"/></svg></button>
     <button class="menu-btn" type="button" data-menu-open aria-expanded="false" aria-controls="menu">Menu <i aria-hidden="true"></i></button>
   </div>
   <div class="mast-rule" aria-hidden="true"></div>
@@ -523,6 +638,7 @@ def masthead(current: str) -> str:
   <div class="wrap">
     <a class="mini-brand" href="index.html" tabindex="-1"><img src="assets/ds-logo.svg" alt="" width="344" height="262" data-eager><span><strong>{SITE["name"]}</strong><span>{SITE["tagline"]}</span></span></a>
     <ul class="mini-nav">{nav_links(current)}</ul>
+    <button class="theme-toggle" type="button" tabindex="-1" data-theme-toggle aria-pressed="false" aria-label="Switch to night mode" data-cursor="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="tt-sun" cx="12" cy="12" r="4.2"/><path class="tt-rays" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/><path class="tt-moon" d="M19.5 14.2A7.6 7.6 0 0 1 9.8 4.5a7.6 7.6 0 1 0 9.7 9.7Z"/></svg></button>
     <button class="menu-btn mini-menu" type="button" data-menu-open tabindex="-1">Menu <i aria-hidden="true"></i></button>
   </div>
 </div>
@@ -585,7 +701,7 @@ def scripts(has_x3d: bool) -> str:
 # ---------------------------------------------------------------------------
 # Post-processing
 # ---------------------------------------------------------------------------
-URL_ATTRS = ('href', 'src', 'srcset', 'data-fallback', 'data-img', 'data-render', 'data-sketch', 'poster', 'action')
+URL_ATTRS = ('href', 'src', 'srcset', 'data-fallback', 'data-img', 'data-render', 'data-sketch', 'data-full', 'poster', 'action')
 
 
 def add_image_attrs(html: str) -> str:
@@ -616,6 +732,19 @@ def add_image_attrs(html: str) -> str:
             tag = tag.replace('<img', '<img loading="lazy" decoding="async"', 1)
         return tag
     return re.sub(r'<img\b[^>]*>', fix, html)
+
+
+def version_assets(html: str) -> str:
+    """Append a content hash to local CSS and JS links, so a redeploy never pairs new
+    HTML with a stylesheet or script the browser cached from the last one."""
+    def fix(m):
+        attr, path = m.group(1), m.group(2)
+        f = OUT / path
+        if not f.exists():
+            return m.group(0)
+        digest = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
+        return f'{attr}="{path}?v={digest}"'
+    return re.sub(r'\b(href|src)="((?:css|js)/[^"?#]+\.(?:css|js))"', fix, html)
 
 
 def rewrite_paths(html: str, depth: int) -> str:
@@ -668,6 +797,7 @@ def render(meta: dict, body: str, rel: str) -> str:
 {masthead(meta.get("nav", ""))}
 <main id="main">
 {body.strip()}
+{next_sheet(meta.get("nav", ""), rel)}
 </main>
 {footer(meta)}
 {scripts(has_x3d)}
@@ -675,6 +805,7 @@ def render(meta: dict, body: str, rel: str) -> str:
 </html>
 '''
     page = add_image_attrs(page)
+    page = version_assets(page)
     page = rewrite_paths(page, depth)
     return page
 
