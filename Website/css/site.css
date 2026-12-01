@@ -1614,7 +1614,10 @@ html[data-theme="dark"] .hero3d .btn-ghost-light { --bg: transparent; --fg: #fff
 html[data-theme="dark"] .hero3d .btn-ghost-light::after { background: #fff; }
 html[data-theme="dark"] .hero3d .btn-ghost-light:hover { color: #121011; border-color: #fff; }
 html[data-theme="dark"] .hero3d::before { background: linear-gradient(90deg, rgba(33,28,30,.97) 0%, rgba(33,28,30,.82) 30%, rgba(33,28,30,0) 55%), radial-gradient(ellipse at 70% 110%, rgba(201,169,120,.10), transparent 60%); }
+html[data-theme="dark"] .statement .w { color: rgba(236,231,227,.2); }
+html[data-theme="dark"] .statement .w.on { color: #ece7e3; }
 html[data-theme="dark"] .statement .w.script { color: rgba(201,169,120,.32); }
+html[data-theme="dark"] .statement .w.script.on { color: #c9a978; }
 
 html[data-theme="dark"] .sl-no { -webkit-text-stroke-color: rgba(201,169,120,.45); }
 html[data-theme="dark"] .note-box { border-color: rgba(201,169,120,.45); background: rgba(255,255,255,.03); }
@@ -1855,3 +1858,7 @@ html[data-theme="dark"] .theme-toggle button[aria-pressed="true"] { color: #1210
   html[data-theme-pref="system"] .theme-toggle .tt-thumb { transform: translateX(25.5px); }
   html[data-theme-pref="dark"] .theme-toggle .tt-thumb { transform: translateX(51px); }
 }
+
+/* Explore 3D: one quiet line on the model's real size, under the viewer */
+.x3d-scale { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem; margin: 1rem 0 0; font-size: .86rem; color: var(--muted); }
+.x3d-scale span { font-family: var(--f-mono); font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--plum); }

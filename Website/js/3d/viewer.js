@@ -9,6 +9,7 @@ import { ROOMS } from './rooms.js';
 import { tex } from './textures.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const UP = new THREE.Vector3(0, 1, 0);
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -21,14 +22,16 @@ const PRESETS = {
   lobby: { pos: [-0.45, 1.6, 1.45], tgt: [1.4, 4.1, -2.4], label: 'Lobby' }
 };
 
+/* Six stops, each from its own side and height: street level, the corner, the pool side, inside, the front above, the back above */
 const TOUR = [
-  { cap: 'Arrival. A plaster-and-stone boundary wall, a slatted sliding gate, and a stepping-stone path to the marble entrance canopy.', pos: [3, 2.6, 24], tgt: [1, 3.2, 6], floor: 'all', cut: 1 },
-  { cap: 'The façade. A white Statuario frame cantilevers over the veranda; beside it, a teak-clad bedroom behind vertical louvres; above, the stone-clad theatre under a projecting cap.', pos: [15, 8, 22], tgt: [0, 5.2, 4], floor: 'all', cut: 1 },
-  { cap: 'Living & dining. Opened up from above: a double-aspect living room to the pool deck, eight-seat dining and the island kitchen beyond.', pos: [-13, 17, 8], tgt: [-3.5, 0.5, -1.5], floor: 'L0', cut: 1 },
-  { cap: 'The lobby. A floating walnut stair cantilevered from a stone wall, a glass lift and a crystal chandelier over two floors.', pos: [-0.3, 2.4, 4.6], tgt: [1.8, 3.4, -2.4], floor: 'all', cut: 1 },
-  { cap: 'Master suite. Inside the marble frame: full-height glass, a balcony over the street and a walk-in wardrobe behind the bed wall.', pos: [-12, 15, 12], tgt: [-3.6, 3.8, 1.5], floor: 'L1', cut: 1 },
-  { cap: 'Terrace garden. A planted deck under a timber pergola, the home theatre beside it and a jacuzzi terrace at the back.', pos: [-15, 16, 17], tgt: [-1.5, 7.4, 1.5], floor: 'L2', cut: 1 }
+  { cap: 'Arrival. From the street, past the slatted gate, to the stepping-stone path and the marble entrance canopy.', pos: [8, 5.4, 23], tgt: [0.2, 3.4, 5.5], floor: 'all', cut: 1 },
+  { cap: 'The façade. A white Statuario frame over the veranda, a teak-clad bedroom behind vertical louvres and the stone-clad theatre under a projecting cap.', pos: [21, 8.5, 18], tgt: [0.5, 4.8, 3], floor: 'all', cut: 1 },
+  { cap: 'Living & dining. Opened up from the pool side: a double-aspect living room, eight-seat dining and the island kitchen beyond.', pos: [-19, 9.5, 3], tgt: [-2.5, 1.0, -1.5], floor: 'L0', cut: 1 },
+  { cap: 'The lobby. A floating walnut stair cantilevered from a stone wall, a glass lift and a crystal chandelier over two floors.', pos: [-0.45, 1.6, 1.45], tgt: [1.4, 4.1, -2.4], floor: 'all', cut: 1 },
+  { cap: 'Master suite. Inside the marble frame: full-height glass, a balcony over the street and a walk-in wardrobe behind the bed wall.', pos: [-8, 12.5, 16], tgt: [-3.4, 3.9, 1.2], floor: 'L1', cut: 1 },
+  { cap: 'Terrace garden. A planted deck under a timber pergola, the home theatre beside it and a jacuzzi terrace at the back.', pos: [13, 19, -15], tgt: [-1, 7.6, 0.5], floor: 'L2', cut: 1 }
 ];
+const TOUR_FLY = 1.7, TOUR_STAY = 3.6;   // seconds flying between stops, and resting at each
 
 export function createViewer(root, mode = 'full') {
   const full = mode === 'full';
@@ -46,8 +49,11 @@ export function createViewer(root, mode = 'full') {
   const pinsLayer = root.querySelector('.x3d-pins');
 
   /* ---------- renderer ---------- */
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-  renderer.setPixelRatio(full ? Math.min(devicePixelRatio || 1, 2) : Math.min(devicePixelRatio || 1, 1.5));
+  // phones and modest machines get a lighter setup, so the model stays smooth everywhere
+  const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600);
+  const autoDpr = () => Math.min(devicePixelRatio || 1, full ? (lowEnd ? 1.5 : 2) : (lowEnd ? 1.25 : 1.5));
+  const renderer = new THREE.WebGLRenderer({ antialias: !(lowEnd && (devicePixelRatio || 1) >= 2), powerPreference: 'high-performance', preserveDrawingBuffer: false });
+  renderer.setPixelRatio(autoDpr());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -106,7 +112,7 @@ export function createViewer(root, mode = 'full') {
   scene.add(fillLight);
   const sun = new THREE.DirectionalLight(0xfff2de, 3.0);
   sun.castShadow = true;
-  const maxTex = renderer.capabilities.maxTextureSize, shadowRes = full ? Math.min(2048, maxTex) : Math.min(1024, maxTex);
+  const maxTex = renderer.capabilities.maxTextureSize, shadowRes = Math.min(full && !lowEnd ? 2048 : 1024, maxTex);
   sun.shadow.mapSize.set(shadowRes, shadowRes);
   Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 20, far: 130 });
   sun.shadow.camera.updateProjectionMatrix();
@@ -312,7 +318,7 @@ export function createViewer(root, mode = 'full') {
     S.tour = (i + TOUR.length) % TOUR.length; S.tourTimer = 0;
     const st = TOUR[S.tour];
     setFloor(st.floor); S.cut = S.cutTarget = st.cut; syncCutInput(); applyLevels();
-    flyTo(st.pos, st.tgt, 2.2);
+    flyTo(st.pos, st.tgt, TOUR_FLY);
     caption.querySelector('p').textContent = st.cap;
     caption.querySelector('span').textContent = `${S.tour + 1} / ${TOUR.length}`;
     caption.hidden = false;
@@ -441,8 +447,8 @@ export function createViewer(root, mode = 'full') {
   on('[data-x3d=labels]', 'click', (e) => { S.labels = !S.labels; e.currentTarget.setAttribute('aria-pressed', String(S.labels)); refreshPins(); });
   function setQuality(q) {
     S.quality = q;
-    const dpr = q === 'high' ? Math.min(devicePixelRatio || 1, 2.5) : q === 'standard' ? 1 : (full ? Math.min(devicePixelRatio || 1, 2) : Math.min(devicePixelRatio || 1, 1.5));
-    const sRes = q === 'high' ? Math.min(4096, maxTex) : q === 'standard' ? Math.min(1024, maxTex) : (full ? Math.min(2048, maxTex) : Math.min(1024, maxTex));
+    const dpr = q === 'high' ? Math.min(devicePixelRatio || 1, 2.5) : q === 'standard' ? 1 : autoDpr();
+    const sRes = q === 'high' ? Math.min(4096, maxTex) : q === 'standard' ? Math.min(1024, maxTex) : shadowRes;
     renderer.setPixelRatio(dpr);
     if (sun.shadow.mapSize.x !== sRes) {
       sun.shadow.mapSize.set(sRes, sRes);
@@ -522,7 +528,15 @@ export function createViewer(root, mode = 'full') {
     if (Math.abs(S.explode - S.explodeTarget) > 0.001) { S.explode += Math.sign(S.explodeTarget - S.explode) * Math.min(Math.abs(S.explodeTarget - S.explode), dt * (reduceMotion ? 99 : 1.1)); applyLevels(); animating = true; S.shadowDirty = true; }
     if (Math.abs(S.cut - S.cutTarget) > 0.001) { S.cut += Math.sign(S.cutTarget - S.cut) * Math.min(Math.abs(S.cutTarget - S.cut), dt * (reduceMotion ? 99 : 2.6)); applyLevels(); animating = true; S.shadowDirty = true; }
     if (hourAnim) { hourAnim.t = Math.min(1, hourAnim.t + dt / 1.6); setHour(lerp(hourAnim.from, hourAnim.to, ease(hourAnim.t))); syncHourInput(); if (hourAnim.t >= 1) hourAnim = null; animating = true; S.shadowDirty = true; }
-    if (S.tour >= 0 && !reduceMotion) { S.tourTimer += dt; if (S.tourTimer > 7.5 && !S.tween) showStop(S.tour + 1); }
+    if (S.tour >= 0 && !reduceMotion) {
+      S.tourTimer += dt;
+      // while resting, the camera keeps drifting slowly round the stop, so the tour flows instead of stopping dead
+      if (!S.tween && S.tour !== 3) {
+        const off = activeCamera.position.clone().sub(controls.target);
+        off.applyAxisAngle(UP, dt * 0.045); activeCamera.position.copy(controls.target).add(off); animating = true;
+      }
+      if (S.tourTimer > TOUR_FLY + TOUR_STAY && !S.tween) showStop(S.tour + 1);
+    }
     if (controls.update()) animating = true;
     if (controls.autoRotate) animating = true;
     if (animating || S.dirty) {
@@ -599,7 +613,7 @@ function template(full) {
   const stageHtml = `
     <div class="x3d-stage">
       <div class="x3d-loader"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M4 36V4h16a16 16 0 0 1 0 32Z M34 30c3 4 8 6 13 6 6 0 10-3 10-8 0-11-22-6-22-16 0-5 4-8 10-8 5 0 9 2 11 5"/></svg><span>Drawing the house…</span></div>
-      <div class="x3d-hud"><span class="x3d-k">The DS Concept House · Original concept</span>${full ? '<span class="x3d-k x3d-nts">N.T.S</span>' : ''}</div>
+      <div class="x3d-hud"><span class="x3d-k">The DS Concept House · Original concept</span></div>
       <div class="x3d-pins" aria-hidden="false"></div>
       <div class="x3d-tip" hidden></div>
       <div class="x3d-caption" hidden><span class="x3d-k"></span><p></p><div><button type="button" data-x3d="prev" aria-label="Previous stop">‹</button><button type="button" data-x3d="next" aria-label="Next stop">›</button><button type="button" data-x3d="close-tour" aria-label="End tour">✕</button></div></div>

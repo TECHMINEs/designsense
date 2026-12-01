@@ -95,7 +95,7 @@
 @media (prefers-reduced-motion: reduce) { .x3d-loader svg { animation: none; stroke-dashoffset: 0; } }
 .x3d-hero .x3d-hint { display: none; }
 @media (max-width: 767.98px) { .x3d-hint { white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 2rem); } }
-@media (max-width: 575.98px) { .x3d-hud .x3d-nts { display: none; } .x3d-hud .x3d-k { font-size: .56rem; } }
+@media (max-width: 575.98px) { .x3d-hud .x3d-k { font-size: .56rem; } }
 /* panel scrolls on its own (smooth page scroll is disabled inside it) */
 .x3d-panel { overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(122,46,92,.45) transparent; scroll-behavior: smooth; }
 .x3d-panel::-webkit-scrollbar { width: 6px; }

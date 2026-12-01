@@ -515,8 +515,10 @@ function labelSprite(text) {
 
 /* ------------------------------------------------------------------ viewer */
 export function mount(container, api) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  // phones and modest machines get a lighter setup
+  const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600);
+  const renderer = new THREE.WebGLRenderer({ antialias: !(lowEnd && (devicePixelRatio || 1) >= 2), alpha: true, preserveDrawingBuffer: false });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowEnd ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.92;
@@ -534,7 +536,7 @@ export function mount(container, api) {
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1e0, 2.2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(lowEnd ? 1024 : 2048, lowEnd ? 1024 : 2048);
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);

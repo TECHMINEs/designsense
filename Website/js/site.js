@@ -13,7 +13,7 @@ document.documentElement.classList.add("js");
 let lenis = null;
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (hasGSAP) gsap.registerPlugin(ScrollTrigger);
+  if (hasGSAP) { gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true }); }
   setupSmoothScroll();
   setupPageTransitions();
   setupTheme();
@@ -53,7 +53,9 @@ document.addEventListener("DOMContentLoaded", () => {
 /* ---------------- Smooth scrolling ---------------- */
 function setupSmoothScroll() {
   if (reduceMotion || typeof window.Lenis === "undefined") return;
-  lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, wheelMultiplier: 1.0, touchMultiplier: 1.8 });
+  // lerp (damped follow) rather than a fixed duration: it reacts the same to a trackpad's many small
+  // deltas and a mouse wheel's big notches, at any refresh rate. Touch keeps the device's own momentum.
+  lenis = new Lenis({ lerp: 0.11, smoothWheel: true, wheelMultiplier: 1, syncTouch: false });
   if (hasGSAP) {
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
