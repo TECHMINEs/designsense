@@ -12,6 +12,28 @@ document.documentElement.classList.add("js");
 
 let lenis = null;
 
+/* A page the browser kept from before an update (back/forward cache or HTTP cache) reloads itself
+   once, so every page always shows the current build. Each page carries a build stamp; the newest
+   stamp seen in this tab is remembered. */
+(function keepFresh() {
+  const meta = document.querySelector('meta[name="ds-build"]');
+  if (!meta) return;
+  const mine = Number(meta.content) || 0;
+  const check = () => {
+    let seen = 0;
+    try { seen = Number(sessionStorage.getItem("ds-build")) || 0; } catch (e) { return; }
+    if (seen > mine) {
+      let tried = null;
+      try { tried = sessionStorage.getItem("ds-reloaded-" + mine); sessionStorage.setItem("ds-reloaded-" + mine, "1"); } catch (e) { return; }
+      if (!tried) location.reload();
+    } else if (mine > seen) {
+      try { sessionStorage.setItem("ds-build", String(mine)); } catch (e) { /* storage blocked */ }
+    }
+  };
+  check();
+  window.addEventListener("pageshow", (e) => { if (e.persisted) check(); });
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
   if (hasGSAP) { gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true }); }
   setupSmoothScroll();
@@ -215,6 +237,15 @@ function setupTheme() {
     else apply();
   };
   buttons.forEach((b) => b.addEventListener("click", () => choose(b.dataset.themeSet)));
+  // a page brought back from the browser's history, refocused, or changed in another tab re-reads the choice
+  const reread = () => {
+    let saved = "system";
+    try { saved = localStorage.getItem("ds-theme") || "system"; } catch (e) { /* storage blocked */ }
+    pref = saved; apply();
+  };
+  window.addEventListener("pageshow", (e) => { if (e.persisted) reread(); });
+  window.addEventListener("storage", (e) => { if (e.key === "ds-theme") reread(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) reread(); });
   const follow = () => { if (pref === "system") apply(); };
   if (mq.addEventListener) mq.addEventListener("change", follow); else if (mq.addListener) mq.addListener(follow);
   apply();

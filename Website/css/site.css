@@ -1862,3 +1862,12 @@ html[data-theme="dark"] .theme-toggle button[aria-pressed="true"] { color: #1210
 /* Explore 3D: one quiet line on the model's real size, under the viewer */
 .x3d-scale { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem; margin: 1rem 0 0; font-size: .86rem; color: var(--muted); }
 .x3d-scale span { font-family: var(--f-mono); font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--plum); }
+
+/* Contrast fixes found by the page-by-page scan: controls with a fixed light or plum fill keep dark or light text in both themes */
+.skip-link { background: #1c1a1b; color: #fff; }
+.map-explore, .map-back, .compare .tag { color: #1c1a1b; }
+html[data-theme="dark"] .pin-actions a:first-child { color: #121011; }
+.section.night .chip.on, .section.night .chip[aria-selected="true"] { color: #1c1a1b; }
+/* accent words in dark sections: the deep plum is too dim on near-black in day mode */
+.night h1 em, .night h2 em, .night .h2 em, .night h3 em, .night .display em, .night blockquote em { color: var(--plum-300); }
+html[data-theme="dark"] .night h1 em, html[data-theme="dark"] .night h2 em, html[data-theme="dark"] .night .h2 em, html[data-theme="dark"] .night h3 em, html[data-theme="dark"] .night .display em, html[data-theme="dark"] .night blockquote em { color: var(--plum); }

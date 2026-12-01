@@ -28,6 +28,7 @@ Run:  python3 build.py
 from __future__ import annotations
 
 import hashlib
+import time
 import json
 import re
 import sys
@@ -710,6 +711,7 @@ def head(meta: dict, has_x3d: bool) -> str:
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#7a2e5c">
+<meta name="ds-build" content="{build_stamp()}">
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website">
@@ -857,6 +859,33 @@ def add_image_attrs(html: str) -> str:
             tag = tag.replace('<img', '<img loading="lazy" decoding="async"', 1)
         return tag
     return re.sub(r'<img\b[^>]*>', fix, html)
+
+
+_BUILD = None
+
+
+def build_stamp() -> str:
+    """A number that grows whenever the site's code or pages change (and only then), written into
+    every page so a page the browser kept from before an update can tell it is out of date."""
+    global _BUILD
+    if _BUILD:
+        return _BUILD
+    h = hashlib.sha1()
+    files = sorted([*HERE.glob('src/pages/**/*.html'), *OUT.glob('js/**/*.js'), *OUT.glob('css/*.css'), HERE / 'build.py', HERE / 'src/clients.json'])
+    for f in files:
+        if 'vendor' not in f.parts:
+            h.update(f.read_bytes())
+    digest = h.hexdigest()[:12]
+    stamp_file = HERE / 'src' / 'build-stamp.json'
+    try:
+        saved = json.loads(stamp_file.read_text())
+    except Exception:
+        saved = {}
+    if saved.get('hash') != digest:
+        saved = {'hash': digest, 'stamp': str(int(time.time()))}
+        stamp_file.write_text(json.dumps(saved) + '\n')
+    _BUILD = saved['stamp']
+    return _BUILD
 
 
 def version_assets(html: str) -> str:
