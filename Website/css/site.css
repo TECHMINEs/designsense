@@ -259,24 +259,44 @@ html[data-theme="dark"] .cursor-dot i::before, html[data-theme="dark"] .cursor-d
 .loader-bar i { position: absolute; inset: 0; background: var(--plum); transform: scaleX(0); transform-origin: left; }
 .loader.is-done { pointer-events: none; }
 
-/* Page transition: a paper curtain the colour of the page, a hairline leading edge, the firm's mark and a drafting line */
-.wipe { position: fixed; inset: 0; z-index: 9997; pointer-events: none; overflow: hidden; }
-.wipe-panel { position: absolute; inset: -2px 0; display: grid; place-items: center; background: #ecebe8; transform: translateY(100%); will-change: transform; box-shadow: 0 -1px 0 rgba(28,26,27,.14), 0 1px 0 rgba(28,26,27,.14); }
-.wipe-mark { display: grid; justify-items: center; gap: .9rem; opacity: 0; visibility: hidden; }
-.wipe-logo { width: auto; height: 54px; }
-.wipe-label { font-family: var(--f-mono); font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: #625e5c; min-height: 1em; }
-.wipe-line { position: relative; width: 132px; height: 1px; background: rgba(28,26,27,.14); overflow: hidden; }
-.wipe-line i { position: absolute; inset: 0; background: #7a2e5c; transform: scaleX(0); transform-origin: left; }
+/* Page transition: a drawing sheet. A shaded layer leads, the sheet follows with a faint drafting grid,
+   a border with corner ticks, title-block notes, the logo, the page name and a drafting line */
+.wipe { position: fixed; inset: 0; z-index: 9997; pointer-events: none; overflow: hidden;
+  --w-paper: #edebe7; --w-under: #d9d5cf; --w-ink: #1c1a1b; --w-muted: #7a7471; --w-rule: rgba(28,26,27,.16); --w-grid: rgba(28,26,27,.05); --w-plum: #7a2e5c; }
+html[data-theme="dark"] .wipe { --w-paper: #131112; --w-under: #221d20; --w-ink: #ece7e3; --w-muted: #8f8782; --w-rule: rgba(236,231,227,.14); --w-grid: rgba(236,231,227,.04); --w-plum: #c9a978; }
+.wipe-under, .wipe-panel { position: absolute; inset: -2px 0; transform: translateY(100%); will-change: transform; }
+.wipe-under { background: var(--w-under); }
+.wipe-panel { display: grid; place-items: center; background: var(--w-paper); box-shadow: 0 -18px 40px -24px rgba(0,0,0,.28); }
+.wipe-panel::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--w-grid) 1px, transparent 1px), linear-gradient(90deg, var(--w-grid) 1px, transparent 1px); background-size: 28px 28px; background-position: center; -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%); mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%); }
+.wipe-sheet { position: absolute; inset: clamp(12px, 2.2vw, 28px); border: 1px solid var(--w-rule); opacity: 0; visibility: hidden; }
+.wc { position: absolute; width: 14px; height: 14px; border-color: var(--w-ink); border-style: solid; border-width: 0; opacity: .55; }
+.wc-tl { left: -1px; top: -1px; border-left-width: 1px; border-top-width: 1px; }
+.wc-tr { right: -1px; top: -1px; border-right-width: 1px; border-top-width: 1px; }
+.wc-bl { left: -1px; bottom: -1px; border-left-width: 1px; border-bottom-width: 1px; }
+.wc-br { right: -1px; bottom: -1px; border-right-width: 1px; border-bottom-width: 1px; }
+.wm { position: absolute; font-family: var(--f-mono); font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--w-muted); white-space: nowrap; }
+.wm b { font-weight: 500; color: var(--w-ink); }
+.wm-tl { left: 1.4rem; top: 1.1rem; } .wm-tr { right: 1.4rem; top: 1.1rem; }
+.wm-bl { left: 1.4rem; bottom: 1.1rem; } .wm-br { right: 1.4rem; bottom: 1.1rem; }
+.wipe-mark { position: relative; display: grid; justify-items: center; gap: 1.1rem; text-align: center; padding: 0 1rem; }
+.wipe-logo { display: block; height: 56px; clip-path: inset(0 100% 0 0); }
+.wipe-logo img { width: auto; height: 100%; }
 .wl-night { display: none; }
-html[data-theme="dark"] .wipe-panel { background: #121011; box-shadow: 0 -1px 0 rgba(236,231,227,.12), 0 1px 0 rgba(236,231,227,.12); }
 html[data-theme="dark"] .wl-day { display: none; }
 html[data-theme="dark"] .wl-night { display: block; }
-html[data-theme="dark"] .wipe-label { color: #a59d98; }
-html[data-theme="dark"] .wipe-line { background: rgba(236,231,227,.14); }
-html[data-theme="dark"] .wipe-line i { background: #a5508a; }
+.wipe-label { display: block; overflow: hidden; padding: .08em 0 .14em; }
+.wipe-label > span { display: block; font-family: var(--f-sans); font-weight: 300; font-size: clamp(2.2rem, 5.2vw, 4rem); line-height: 1; letter-spacing: -.035em; color: var(--w-ink); transform: translateY(110%); min-height: 1em; }
+.wipe-line { position: relative; width: 168px; height: 1px; background: var(--w-rule); }
+.wipe-line::before, .wipe-line::after { content: ""; position: absolute; top: -4px; width: 1px; height: 9px; background: var(--w-rule); }
+.wipe-line::before { left: 0; } .wipe-line::after { right: 0; }
+.wipe-line i { position: absolute; inset: 0; background: var(--w-plum); transform: scaleX(0); transform-origin: left; }
+@media (max-width: 640px) { .wm-bl { display: none; } .wm { font-size: .56rem; letter-spacing: .12em; } .wipe-logo { height: 38px; } }
 /* set before first paint on arrival so the new page never flashes; a CSS fallback lifts it if scripts fail */
-html.wipe-in .wipe-panel { transform: none; animation: wipe-safety .01s 2.5s forwards; }
-html.wipe-in .wipe-mark { opacity: 1; visibility: visible; }
+html.wipe-in .wipe-under, html.wipe-in .wipe-panel { transform: none; animation: wipe-safety .01s 2.5s forwards; }
+html.wipe-in .wipe-sheet { opacity: 1; visibility: visible; }
+html.wipe-in .wipe-logo { clip-path: none; }
+html.wipe-in .wipe-label > span { transform: none; }
+html.wipe-in .wipe-line i { transform: scaleX(.7); }
 @keyframes wipe-safety { to { transform: translateY(-100%); } }
 
 /* ---------- 7. Reveal helpers ---------- */
@@ -1178,7 +1198,7 @@ html[data-theme="dark"] .hero3d-dim::before, html[data-theme="dark"] .hero3d-dim
 html[data-theme="dark"] .hero3d-dim span { color: #d6cec8; }
 html[data-theme="dark"] .hero3d .btn:not(.btn-ghost-light):hover { border-color: #fff; }
 html[data-theme="dark"] .hero3d .btn:not(.btn-ghost-light)::after { background: #fff; }
-html[data-theme="dark"] .hero3d .btn:not(.btn-ghost-light):hover { color: var(--plum); }
+html[data-theme="dark"] .hero3d .btn:not(.btn-ghost-light):hover { color: #121011; }
 @media (max-width: 960px) { html[data-theme="dark"] .hero3d .x3d { background-color: #211c1e; } }
 
 /* process v2: sticky drawing, steps scroll freely */
@@ -1549,7 +1569,7 @@ html[data-theme="dark"] .hero3d .btn:not(.btn-ghost-light):hover { color: var(--
    The page turns to a dark drawing sheet; the firm's banner keeps its daytime colours. */
 
 html[data-theme="dark"] {
-  --plum: #c47ba7; --plum-700: #a35d8a; --plum-300: #6e3d5c; --plum-100: #33222d;
+  --plum: #c9a978; --plum-700: #b39262; --plum-300: #8c7550; --plum-100: #29231b;
   --ink: #ece7e3; --ink-2: #d8d1cc; --muted: #a59d98;
   --paper: #121011; --paper-2: #191617; --sheet: #1b1819;
   --night: #0b0a0a; --night-2: #141112;
@@ -1560,9 +1580,9 @@ html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
 /* the banner stays exactly as the firm prints it */
 html[data-theme="dark"] .masthead { --plum: #7a2e5c; --ink: #1c1a1b; --muted: #625e5c; --nav: #d2cfcb; --line: rgba(28,26,27,.14); color: #1c1a1b; }
 html[data-theme="dark"] .minibar { background: rgba(18, 16, 17, .82); border-bottom-color: #7a2e5c; }
-html[data-theme="dark"] .minibar .mini-brand strong { color: #e7c9dc; }
+html[data-theme="dark"] .minibar .mini-brand strong { color: #ece7e3; }
 html[data-theme="dark"] .minibar .mini-brand img { filter: invert(1) hue-rotate(180deg) brightness(1.25); }
-html[data-theme="dark"] .btn { --bg: #7a2e5c; --fg: #fff; }
+html[data-theme="dark"] .btn { --bg: #c9a978; --fg: #121011; }
 html[data-theme="dark"] .btn::after { background: #ece7e3; }
 html[data-theme="dark"] .btn:hover, html[data-theme="dark"] .btn:focus-visible { color: #121011; }
 html[data-theme="dark"] .btn-ghost { --bg: transparent; --fg: var(--ink); border-color: var(--line-strong); }
@@ -1585,7 +1605,7 @@ html[data-theme="dark"] .bb-toast { background: rgba(27,24,25,.86); color: var(-
 html[data-theme="dark"] .bb-tray { background: #2a1519; }
 html[data-theme="dark"] .bb-tab[aria-selected="true"], html[data-theme="dark"] .bb-seg button[aria-pressed="true"], html[data-theme="dark"] .chip.on, html[data-theme="dark"] .chip[aria-pressed="true"], html[data-theme="dark"] .chip[aria-selected="true"], html[data-theme="dark"] .opts input:checked + label { background: #ece7e3; color: #121011; border-color: #ece7e3; }
 html[data-theme="dark"] .bb-tab[aria-selected="true"] small { color: rgba(18,16,17,.6); }
-html[data-theme="dark"] ::selection { background: #c47ba7; color: #121011; }
+html[data-theme="dark"] ::selection { background: #c9a978; color: #121011; }
 .mini-nav a { white-space: nowrap; }
 @media (max-width: 1240px) {
   .mini-brand span span { display: none; }
@@ -1641,7 +1661,7 @@ html[data-theme="dark"] .minibar .theme-toggle .tt-day { color: #b9b1ac; }
 @keyframes bb-spin { to { transform: rotate(360deg); } }
 html[data-theme="dark"] .bb-mchip, html[data-theme="dark"] .bb-mrange, html[data-theme="dark"] .bb-mtools .bb-icon { background: rgba(24,21,22,.72); color: var(--ink); }
 html[data-theme="dark"] .bb-mchip[aria-pressed="true"], html[data-theme="dark"] .bb-mtools .bb-icon[aria-pressed="true"] { background: #ece7e3; color: #121011; }
-html[data-theme="dark"] .bb-mchip-solid { background: var(--plum); color: #fff; }
+html[data-theme="dark"] .bb-mchip-solid { background: var(--plum); color: #121011; }
 @media (max-width: 640px) {
   .bb-mhint { display: none; }
   .bb-mrange input { width: 70px; }
@@ -1757,20 +1777,20 @@ html:not([data-theme="dark"]) .hero3d .btn-ghost-light:hover { color: #fff; bord
 .hero3d, .hero3d::before, .hero3d h1, .hero3d .lead, .masthead, .mast-top, .mast-nav, .lockup-text strong, .lockup-text .tag { transition: background-color .6s var(--ease), color .6s var(--ease); }
 .mast-drawing path { transition: stroke .6s var(--ease); }
 
-html[data-theme="dark"] .masthead { --plum: #c47ba7; --ink: #ece7e3; --muted: #a59d98; --nav: #161314; --line: rgba(236,231,227,.12); color: #ece7e3; background: #121011; }
+html[data-theme="dark"] .masthead { --plum: #c9a978; --ink: #ece7e3; --muted: #a59d98; --nav: #161314; --line: rgba(236,231,227,.12); color: #ece7e3; background: #121011; }
 html[data-theme="dark"] .mast-top { background: linear-gradient(180deg, #151213 0%, #1a1718 55%, #141112 100%); }
 html[data-theme="dark"] .mast-top::before { background: #7a2e5c; }
 html[data-theme="dark"] .mast-drawing path { stroke: #8d8580; }
 html[data-theme="dark"] .lockup-logo { filter: invert(1) hue-rotate(180deg) brightness(1.25); }
-html[data-theme="dark"] .lockup-text strong { color: #d99cc0; }
+html[data-theme="dark"] .lockup-text strong { color: #ece7e3; }
 html[data-theme="dark"] .lockup-text .tag, html[data-theme="dark"] .lockup-text .tag i { color: #d8d1cc; }
 html[data-theme="dark"] .mast-rule { background: #7a2e5c; }
 html[data-theme="dark"] .mast-nav { border-bottom-color: rgba(236,231,227,.08); }
 html[data-theme="dark"] .mast-nav a { color: #d8d1cc; }
-html[data-theme="dark"] .mast-nav a:hover, html[data-theme="dark"] .mast-nav a[aria-current="page"] { color: #d99cc0; }
+html[data-theme="dark"] .mast-nav a:hover, html[data-theme="dark"] .mast-nav a[aria-current="page"] { color: #d4b688; }
 html[data-theme="dark"] .masthead .theme-toggle { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.22); color: #b9b1ac; }
 html[data-theme="dark"] .masthead .theme-toggle .tt-day { color: #b9b1ac; }
-html[data-theme="dark"] .hero3d h1 em, html[data-theme="dark"] .hero3d .label { color: #d99cc0; }
+html[data-theme="dark"] .hero3d h1 em, html[data-theme="dark"] .hero3d .label { color: #d4b688; }
 
 /* Project tiles: pin the photo to its frame. Safari shrink-wraps <button> content, so width/height:100% alone left photos at their own size */
 .pf-main { display: block; }
@@ -1781,5 +1801,22 @@ html[data-theme="dark"] .hero3d h1 em, html[data-theme="dark"] .hero3d .label { 
 
 /* Night banner: same plum logo as by day (night logo file swapped in by site.js), no colour-shifting filter */
 html[data-theme="dark"] .lockup-logo, html[data-theme="dark"] .minibar .mini-brand img { filter: none; }
-html[data-theme="dark"] .lockup-text strong { color: #a5508a; }
-html[data-theme="dark"] .minibar .mini-brand strong { color: #a5508a; }
+html[data-theme="dark"] .lockup-text strong { color: #ece7e3; }
+html[data-theme="dark"] .minibar .mini-brand strong { color: #ece7e3; }
+
+/* Night mode accent: warm brass instead of pink. The firm's deep plum stays on the logo, the banner rules and solid buttons. */
+html[data-theme="dark"] .hero3d .btn-ghost-light { --bg: transparent; --fg: #fff; border-color: rgba(255,255,255,.4); }
+html[data-theme="dark"] .hero3d .btn-ghost-light::after { background: #fff; }
+html[data-theme="dark"] .hero3d .btn-ghost-light:hover { color: #121011; border-color: #fff; }
+html[data-theme="dark"] .hero3d::before { background: linear-gradient(90deg, rgba(33,28,30,.97) 0%, rgba(33,28,30,.82) 30%, rgba(33,28,30,0) 55%), radial-gradient(ellipse at 70% 110%, rgba(201,169,120,.10), transparent 60%); }
+html[data-theme="dark"] .statement .w.script { color: rgba(201,169,120,.32); }
+html[data-theme="dark"] .m-plot::after { border-color: rgba(201,169,120,.5); }
+html[data-theme="dark"] .sl-no { -webkit-text-stroke-color: rgba(201,169,120,.45); }
+html[data-theme="dark"] .note-box { border-color: rgba(201,169,120,.45); background: rgba(255,255,255,.03); }
+html[data-theme="dark"] .ao-site { fill: rgba(201,169,120,.12); }
+html[data-theme="dark"] .arch-orb:hover .ao-site { fill: rgba(201,169,120,.24); }
+html[data-theme="dark"] .arch-orb-light .ao-site { fill: rgba(201,169,120,.06); stroke: rgba(201,169,120,.4); }
+html[data-theme="dark"] .arch-orb-light:hover .ao-site { fill: rgba(201,169,120,.14); }
+html[data-theme="dark"] .arch-orb-light .ao-door { fill: rgba(201,169,120,.2); }
+html[data-theme="dark"] .bb-room.sel rect { filter: drop-shadow(0 .5px 1.2px rgba(201,169,120,.4)); }
+html[data-theme="dark"] .minibar { border-bottom-color: rgba(201,169,120,.35); }

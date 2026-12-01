@@ -751,7 +751,7 @@ LOADER = '''<div class="loader" aria-hidden="true">
 </div>'''
 
 CHROME_TOP = '''<a class="skip-link" href="#main">Skip to content</a>
-<div class="wipe" aria-hidden="true"><div class="wipe-panel"><div class="wipe-mark"><img class="wipe-logo wl-day" src="assets/ds-logo.svg" alt="" width="344" height="262"><img class="wipe-logo wl-night" src="assets/ds-logo-night.svg" alt="" width="344" height="262"><span class="wipe-label"></span><span class="wipe-line"><i></i></span></div></div></div>
+<div class="wipe" aria-hidden="true"><div class="wipe-under"></div><div class="wipe-panel"><div class="wipe-sheet"><i class="wc wc-tl"></i><i class="wc wc-tr"></i><i class="wc wc-bl"></i><i class="wc wc-br"></i><span class="wm wm-tl">D.S. Design Sense LLP</span><span class="wm wm-tr">Sheet <b class="wipe-no">01</b> / 07</span><span class="wm wm-bl">Architects · Interior Designers · Project Managers</span><span class="wm wm-br">Faridabad · Since 2001</span></div><div class="wipe-mark"><span class="wipe-logo"><img class="wl-day" src="assets/ds-logo.svg" alt="" width="344" height="262"><img class="wl-night" src="assets/ds-logo-night.svg" alt="" width="344" height="262"></span><span class="wipe-label"><span></span></span><span class="wipe-line"><i></i></span></div></div></div>
 <div class="cursor" aria-hidden="true"><div class="cursor-ring"><b><i></i><i></i><i></i><i></i></b></div><div class="cursor-dot"><i></i></div></div>'''
 
 

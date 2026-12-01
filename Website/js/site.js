@@ -100,36 +100,43 @@ function setupPreloader() {
   });
 }
 
-/* ---------------- Page transitions: a paper curtain with a drafting line, held while the next page loads ---------------- */
+/* ---------------- Page transitions: a drawing sheet slides over, names the next page, and lifts once it has loaded ---------------- */
 function setupPageTransitions() {
   const root = document.documentElement;
   const wipe = document.querySelector(".wipe");
   let stored = null;
   try { stored = sessionStorage.getItem("ds-wipe"); sessionStorage.removeItem("ds-wipe"); } catch (e) { /* storage blocked */ }
   if (!wipe || !hasGSAP || reduceMotion) { root.classList.remove("wipe-in"); return; }
-  const panel = wipe.querySelector(".wipe-panel"), mark = wipe.querySelector(".wipe-mark");
-  const label = wipe.querySelector(".wipe-label"), line = wipe.querySelector(".wipe-line i");
-  const NAMES = { "": "Home", index: "Home", about: "Studio", portfolio: "Work", services: "Services", speciality: "Vaastu & craft", explore: "Explore 3D", contact: "Contact" };
-  const nameFor = (u, a) => {
+  const under = wipe.querySelector(".wipe-under"), panel = wipe.querySelector(".wipe-panel");
+  const sheet = wipe.querySelector(".wipe-sheet"), logo = wipe.querySelector(".wipe-logo");
+  const label = wipe.querySelector(".wipe-label > span"), line = wipe.querySelector(".wipe-line i");
+  const sheetNo = wipe.querySelector(".wipe-no");
+  const PAGES = { "": ["Home", 1], index: ["Home", 1], about: ["Studio", 2], portfolio: ["Work", 3], services: ["Services", 4], speciality: ["Vaastu & craft", 5], explore: ["Explore 3D", 6], contact: ["Contact", 7] };
+  const pageFor = (u, a) => {
     const file = u.pathname.split("/").pop().replace(/\.html$/, "");
-    if (!/\/work\//.test(u.pathname) && file in NAMES) return NAMES[file];
-    const t = (a.getAttribute("aria-label") || a.textContent || "").replace(/\s+/g, " ").trim();
-    return t && t.length <= 30 ? t : "Work";
+    if (!/\/work\//.test(u.pathname)) return PAGES[file] || ["", 1];
+    const t = a ? (a.getAttribute("aria-label") || a.textContent || "").replace(/\s+/g, " ").trim() : "";
+    return [t && t.length <= 28 ? t : (document.title.split(" | ")[0] || "Work"), 3];
   };
+  const fill = ([name, no]) => { label.textContent = name; sheetNo.textContent = String(no).padStart(2, "0"); };
+  const parts = [under, panel, sheet, logo, label, line];
 
-  // GSAP owns the transform from here (the CSS translateY(100%) would otherwise be read back as pixels)
-  gsap.set(panel, { y: 0, yPercent: stored ? 0 : 100 });
+  // GSAP owns the transforms from here (CSS translateY(100%) would otherwise be read back as pixels)
+  gsap.set([under, panel], { y: 0, yPercent: stored ? 0 : 100 });
 
-  // Arriving: the curtain is already down (set before first paint); finish the line, then lift it away
+  // Arriving: the sheet is already down (set before first paint). Finish the line, then lift both layers away.
   if (stored) {
-    label.textContent = (document.title.split(" | ")[0] || "").trim();
-    gsap.set(panel, { yPercent: 0 }); gsap.set(mark, { autoAlpha: 1, y: 0 }); gsap.set(line, { scaleX: 0.72 });
+    const here = pageFor(location, null);
+    fill(/\/work\//.test(location.pathname) ? [(document.title.split(" | ")[0] || "Work").trim(), 3] : here);
+    gsap.set(sheet, { autoAlpha: 1 }); gsap.set(logo, { clipPath: "inset(0 0% 0 0)" }); gsap.set(label, { yPercent: 0 }); gsap.set(line, { scaleX: 0.7 });
     root.classList.remove("wipe-in");
-    gsap.timeline({ delay: 0.05 })
-      .to(line, { scaleX: 1, duration: 0.35, ease: "power2.out" })
-      .to(mark, { autoAlpha: 0, y: -14, duration: 0.3, ease: "power2.in" }, 0.25)
-      .to(panel, { yPercent: -100, duration: 0.75, ease: "expo.inOut" }, 0.38)
-      .set(panel, { yPercent: 100 });
+    gsap.timeline({ delay: 0.05, onComplete: () => gsap.set([under, panel], { yPercent: 100 }) })
+      .to(line, { scaleX: 1, duration: 0.32, ease: "power2.out" })
+      .to(label, { yPercent: -110, duration: 0.42, ease: "power3.in" }, 0.16)
+      .to([logo, sheet], { autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 0.18)
+      .to(line, { scaleX: 0, transformOrigin: "right", duration: 0.35, ease: "power2.in" }, 0.24)
+      .to(panel, { yPercent: -100, duration: 0.8, ease: "expo.inOut" }, 0.4)
+      .to(under, { yPercent: -100, duration: 0.8, ease: "expo.inOut" }, 0.48);
   }
 
   const internal = (a) => {
@@ -148,7 +155,7 @@ function setupPageTransitions() {
   document.addEventListener("pointerover", prefetch, { passive: true });
   document.addEventListener("touchstart", prefetch, { passive: true });
 
-  // Leaving: the curtain rises from below, the page name appears, the line starts drawing
+  // Leaving: a shaded layer leads, the sheet follows, its border and notes settle, the logo draws in, the page name rises
   let leaving = false;
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]");
@@ -159,21 +166,25 @@ function setupPageTransitions() {
     if (leaving) return;
     leaving = true;
     try { sessionStorage.setItem("ds-wipe", "1"); } catch (err) { /* storage blocked */ }
-    label.textContent = nameFor(u, a);
+    fill(pageFor(u, a));
     let gone = false;
     const go = () => { if (gone) return; gone = true; location.href = u.href; };
+    gsap.killTweensOf(parts);
     gsap.timeline({ onComplete: go })
-      .fromTo(panel, { yPercent: 100 }, { yPercent: 0, duration: 0.6, ease: "expo.inOut" })
-      .fromTo(mark, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.32)
-      .fromTo(line, { scaleX: 0 }, { scaleX: 0.72, duration: 0.5, ease: "power2.inOut" }, 0.34);
-    setTimeout(go, 1200);
+      .fromTo(under, { yPercent: 100 }, { yPercent: 0, duration: 0.62, ease: "expo.inOut" }, 0)
+      .fromTo(panel, { yPercent: 100 }, { yPercent: 0, duration: 0.62, ease: "expo.inOut" }, 0.07)
+      .fromTo(sheet, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: "power1.out" }, 0.4)
+      .fromTo(logo, { autoAlpha: 1, clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power2.inOut" }, 0.38)
+      .fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.44)
+      .fromTo(line, { scaleX: 0, transformOrigin: "left" }, { scaleX: 0.7, duration: 0.5, ease: "power2.inOut" }, 0.46);
+    setTimeout(go, 1400);
   });
-  // Back/forward from the cache: put the curtain away
+  // Back/forward from the browser cache: put the sheet away
   window.addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
     leaving = false;
-    gsap.killTweensOf([panel, mark, line]);
-    gsap.set(panel, { yPercent: 100 }); gsap.set(mark, { autoAlpha: 0 });
+    gsap.killTweensOf(parts);
+    gsap.set([under, panel], { yPercent: 100 });
   });
 }
 
