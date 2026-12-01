@@ -69,7 +69,11 @@ export function createViewer(root, mode = 'full') {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  const heroBg = new THREE.Color(root.dataset.bg || '#211c1e');
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
+  const heroDay = new THREE.Color(root.dataset.bgDay || '#e4e2de'), heroNight = new THREE.Color(root.dataset.bg || '#211c1e');
+  const heroBg = (isDark() ? heroNight : heroDay).clone();
+  // the theme switch sets the time of day: light = daylight, night mode = the house lit up after dark
+  const themeHour = () => (isDark() ? 19.7 : full ? 11 : 12.5);
   scene.fog = full ? new THREE.Fog(0xd6e0e6, 85, 210) : new THREE.Fog(heroBg.getHex(), 34, 66);
 
   const camera = new THREE.PerspectiveCamera(full ? 36 : 32, 1, 0.25, 320);
@@ -122,7 +126,7 @@ export function createViewer(root, mode = 'full') {
   hlBox.renderOrder = 5; hlEdge.renderOrder = 6; hl.add(hlBox, hlEdge);
 
   /* ---------- state ---------- */
-  const S = { hour: full ? 11 : Number(root.dataset.hour || 16.7), explode: 0, explodeTarget: 0, cut: 1, cutTarget: 1, floor: 'all', labels: false, quality: 'auto', hovered: null, selected: null, visible: true, dirty: true, tween: null, tour: -1, tourTimer: 0 };
+  const S = { hour: themeHour(), explode: 0, explodeTarget: 0, cut: 1, cutTarget: 1, floor: 'all', labels: false, quality: 'auto', hovered: null, selected: null, visible: true, dirty: true, tween: null, tour: -1, tourTimer: 0 };
   const CUT_SIDE_MATS = ['frame', 'plaster', 'clad', 'stone', 'wallInt', 'panelWalnut', 'floorMarble', 'floorOak', 'deckHouse', 'kitchen', 'kitchenDark', 'counter'];
   let cutDoubleSide = false;
   const invalidate = () => { S.dirty = true; };
@@ -151,6 +155,7 @@ export function createViewer(root, mode = 'full') {
     hemi.color.set(night > 0.5 ? 0x5a6a90 : 0xe6eef4);
     fillLight.intensity = lerp(0.42, 0.14, night);
     scene.environmentIntensity = lerp(0.65, 0.22, night);
+    if (!full) heroBg.copy(heroDay).lerp(heroNight, night);
     const sky = full ? sampleSky(h) : heroBg; scene.background = sky; scene.fog.color.copy(sky);
     renderer.toneMappingExposure = lerp(1.1, 1.3, night) * (full ? 1 : 0.9);
     // interior glow at night
@@ -536,6 +541,8 @@ export function createViewer(root, mode = 'full') {
 
   /* ---------- start ---------- */
   setHour(S.hour); applyLevels(); resize(); refreshPins();
+  const themeObs = new MutationObserver(() => { const h = themeHour(); if (Math.abs(h - S.hour) > 0.01) animateHour(h); });
+  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (full) {
     select(null);
     // Pre-upload material textures to GPU during idle frames so swatch switching is instant
@@ -563,7 +570,7 @@ export function createViewer(root, mode = 'full') {
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, parts: H.parts, ms: stats.ms }),
     dispose() {
       cancelAnimationFrame(raf);
-      ro.disconnect(); io.disconnect();
+      ro.disconnect(); io.disconnect(); themeObs.disconnect();
       document.removeEventListener('fullscreenchange', onFullscreenChange);
       controls.dispose();
       if (scene.environment) scene.environment.dispose();

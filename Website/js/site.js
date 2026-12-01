@@ -149,6 +149,10 @@ function setupTheme() {
     buttons.forEach((b) => {
       b.setAttribute("aria-pressed", String(dark));
     });
+    // banner logos: the night file keeps the firm's plum and turns only the black and grey light
+    document.querySelectorAll(".masthead img.lockup-logo, .minibar .mini-brand img").forEach((img) => {
+      img.src = img.getAttribute("src").replace(/ds-logo(-night)?\.svg/, dark ? "ds-logo-night.svg" : "ds-logo.svg");
+    });
   };
   const flip = () => {
     const dark = root.dataset.theme !== "dark";

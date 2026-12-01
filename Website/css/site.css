@@ -1150,20 +1150,20 @@ a:hover > .img-frame img, a:focus-visible > .img-frame img { transform: scale(1.
 @media (prefers-reduced-motion: reduce) { .ao-site { animation: none; } }
 @media (max-width: 767.98px) { .arch-orb { justify-self: start; width: 210px; } }
 /* Home hero, dark */
-.hero3d { background: #211c1e; color: #f3eee9; }
-.hero3d::before { background: linear-gradient(90deg, rgba(33,28,30,.97) 0%, rgba(33,28,30,.82) 30%, rgba(33,28,30,0) 55%), radial-gradient(ellipse at 70% 110%, rgba(122,46,92,.25), transparent 60%); }
-.hero3d h1 { color: #fff; }
-.hero3d h1 em { color: var(--plum-300); }
-.hero3d .label { color: var(--plum-300); }
-.hero3d .lead { color: #d6cec8; }
-.hero3d-meta .wrap { color: #a59c96; }
-.hero3d-dim { background: rgba(255,255,255,.3); }
-.hero3d-dim::before, .hero3d-dim::after { background: rgba(255,255,255,.5); }
-.hero3d-dim span { color: #d6cec8; }
-.hero3d .btn:not(.btn-ghost-light):hover { border-color: #fff; }
-.hero3d .btn:not(.btn-ghost-light)::after { background: #fff; }
-.hero3d .btn:not(.btn-ghost-light):hover { color: var(--plum); }
-@media (max-width: 960px) { .hero3d .x3d { background-color: #211c1e; } }
+html[data-theme="dark"] .hero3d { background: #211c1e; color: #f3eee9; }
+html[data-theme="dark"] .hero3d::before { background: linear-gradient(90deg, rgba(33,28,30,.97) 0%, rgba(33,28,30,.82) 30%, rgba(33,28,30,0) 55%), radial-gradient(ellipse at 70% 110%, rgba(122,46,92,.25), transparent 60%); }
+html[data-theme="dark"] .hero3d h1 { color: #fff; }
+html[data-theme="dark"] .hero3d h1 em { color: var(--plum-300); }
+html[data-theme="dark"] .hero3d .label { color: var(--plum-300); }
+html[data-theme="dark"] .hero3d .lead { color: #d6cec8; }
+html[data-theme="dark"] .hero3d-meta .wrap { color: #a59c96; }
+html[data-theme="dark"] .hero3d-dim { background: rgba(255,255,255,.3); }
+html[data-theme="dark"] .hero3d-dim::before, html[data-theme="dark"] .hero3d-dim::after { background: rgba(255,255,255,.5); }
+html[data-theme="dark"] .hero3d-dim span { color: #d6cec8; }
+html[data-theme="dark"] .hero3d .btn:not(.btn-ghost-light):hover { border-color: #fff; }
+html[data-theme="dark"] .hero3d .btn:not(.btn-ghost-light)::after { background: #fff; }
+html[data-theme="dark"] .hero3d .btn:not(.btn-ghost-light):hover { color: var(--plum); }
+@media (max-width: 960px) { html[data-theme="dark"] .hero3d .x3d { background-color: #211c1e; } }
 
 /* process v2: sticky drawing, steps scroll freely */
 @media (min-width: 992px) {
@@ -1723,3 +1723,47 @@ main:focus { outline: none; }
   .pf-row { width: 100%; }
   .pf-label { min-width: auto; margin-right: .2rem; flex: none; }
 }
+
+/* Plan drawings: dark linework on transparent PNG, keep them on paper at night */
+html[data-theme="dark"] .process-visual img.contain,
+html[data-theme="dark"] .process-steps .mob-img img.contain { background: #e9e5e0; }
+
+/* ---------- Day / night follows the theme switch ----------
+   Light: a daylit house on a pale sheet. Night: the house lit up, and the banner goes dark too. */
+html:not([data-theme="dark"]) .hero3d { background: #e4e2de; color: var(--ink); }
+html:not([data-theme="dark"]) .hero3d::before { background: linear-gradient(90deg, rgba(228,226,222,.97) 0%, rgba(228,226,222,.84) 30%, rgba(228,226,222,0) 55%); }
+html:not([data-theme="dark"]) .hero3d h1 { color: var(--ink); }
+html:not([data-theme="dark"]) .hero3d h1 em, html:not([data-theme="dark"]) .hero3d .label { color: var(--plum); }
+html:not([data-theme="dark"]) .hero3d .btn-ghost-light { --fg: var(--ink); border-color: rgba(28,26,27,.35); }
+html:not([data-theme="dark"]) .hero3d .btn-ghost-light::after { background: var(--ink); }
+html:not([data-theme="dark"]) .hero3d .btn-ghost-light:hover { color: #fff; border-color: var(--ink); }
+@media (max-width: 960px) { html:not([data-theme="dark"]) .hero3d .x3d { background-color: #e4e2de; } }
+.hero3d, .hero3d::before, .hero3d h1, .hero3d .lead, .masthead, .mast-top, .mast-nav, .lockup-text strong, .lockup-text .tag { transition: background-color .6s var(--ease), color .6s var(--ease); }
+.mast-drawing path { transition: stroke .6s var(--ease); }
+
+html[data-theme="dark"] .masthead { --plum: #c47ba7; --ink: #ece7e3; --muted: #a59d98; --nav: #161314; --line: rgba(236,231,227,.12); color: #ece7e3; background: #121011; }
+html[data-theme="dark"] .mast-top { background: linear-gradient(180deg, #151213 0%, #1a1718 55%, #141112 100%); }
+html[data-theme="dark"] .mast-top::before { background: #7a2e5c; }
+html[data-theme="dark"] .mast-drawing path { stroke: #8d8580; }
+html[data-theme="dark"] .lockup-logo { filter: invert(1) hue-rotate(180deg) brightness(1.25); }
+html[data-theme="dark"] .lockup-text strong { color: #d99cc0; }
+html[data-theme="dark"] .lockup-text .tag, html[data-theme="dark"] .lockup-text .tag i { color: #d8d1cc; }
+html[data-theme="dark"] .mast-rule { background: #7a2e5c; }
+html[data-theme="dark"] .mast-nav { border-bottom-color: rgba(236,231,227,.08); }
+html[data-theme="dark"] .mast-nav a { color: #d8d1cc; }
+html[data-theme="dark"] .mast-nav a:hover, html[data-theme="dark"] .mast-nav a[aria-current="page"] { color: #d99cc0; }
+html[data-theme="dark"] .masthead .theme-toggle { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.22); color: #b9b1ac; }
+html[data-theme="dark"] .masthead .theme-toggle .tt-day { color: #b9b1ac; }
+html[data-theme="dark"] .hero3d h1 em, html[data-theme="dark"] .hero3d .label { color: #d99cc0; }
+
+/* Project tiles: pin the photo to its frame. Safari shrink-wraps <button> content, so width/height:100% alone left photos at their own size */
+.pf-main { display: block; }
+.pf-main > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.pfeatures[data-mode="grid"] > .pfeature { height: 100%; }
+.pfeatures[data-mode="grid"] > .pfeature .pf-text { flex: 1; }
+.pfeatures[data-mode="grid"] > .pfeature > .pf-gallery, .pfeatures[data-mode="grid"] > .pfeature > .pf-ph, .pfeatures[data-mode="grid"] > .pfeature > .pf-text { align-self: stretch; width: 100%; }
+
+/* Night banner: same plum logo as by day (night logo file swapped in by site.js), no colour-shifting filter */
+html[data-theme="dark"] .lockup-logo, html[data-theme="dark"] .minibar .mini-brand img { filter: none; }
+html[data-theme="dark"] .lockup-text strong { color: #a5508a; }
+html[data-theme="dark"] .minibar .mini-brand strong { color: #a5508a; }
