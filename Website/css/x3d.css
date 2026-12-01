@@ -72,8 +72,6 @@
 .x3d-link { font: 400 .78rem/1 var(--f-cond, "Oswald", sans-serif); letter-spacing: .16em; text-transform: uppercase; color: var(--x-plum); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .2rem; }
 .x3d-flash { animation: x3d-flash .6s ease; }
 @keyframes x3d-flash { from { background: rgba(122, 46, 92, .1); } to { background: transparent; } }
-.x3d-panel footer { padding: 1rem 1.3rem 1.2rem; margin-top: auto; }
-.x3d-panel footer p { font-size: .72rem; line-height: 1.45; color: var(--x-muted); margin: .7rem 0 0; }
 
 .x3d-fs.x3d-full { height: 100vh; border: 0; }
 
@@ -138,5 +136,4 @@ html[data-theme="dark"] .x3d-stage { background: radial-gradient(ellipse at 50% 
 
 /* the main actions sit at the top of the panel, so fullscreen is one click away */
 .x3d-panel .x3d-top { padding-top: .9rem; padding-bottom: .9rem; }
-.x3d-panel footer { margin-top: auto; }
 .x3d-panel > * { flex-shrink: 0; }

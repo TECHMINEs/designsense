@@ -145,7 +145,6 @@ SECTORS = [
                  ('temple-elephant.jpg', 'Shri Lal Bawa Ji Maharaj Temple, Vrindavan: the carved elephant at the steps')]),
 ]
 
-ON_REQUEST = 'Project notes are available on request.'
 
 _LAL_BAWA = [n for n, _w, _h in json.loads((HERE / 'src' / 'clients.json').read_text()).get('lal-bawa-ji', [])]
 _LB_CAP = {'lal-bawa-ji-1': 'Roof plan · 3D concept', 'lal-bawa-ji-2': 'The temple and its three shikharas · 3D concept',
@@ -427,7 +426,6 @@ def status_key(text: str) -> str:
 def project_card(p: dict, show_sector: bool) -> str:
     """A client feature: the firm's notes on one side, a photo gallery on the other."""
     s = SECTOR_BY_SLUG[p['sector']]
-    has_notes = bool(p.get('brief') or p.get('concept') or p.get('note'))
     meta = []
     skey = status_key(p.get('status', ''))
     if p.get('client'):
@@ -446,8 +444,6 @@ def project_card(p: dict, show_sector: bool) -> str:
     if p.get('usp'):
         items = ''.join(f'<li>{e(u)}</li>' for u in p['usp'])
         body.append(f'<div class="pn-block"><h4>Highlights</h4><ul class="ticks">{items}</ul></div>')
-    if not has_notes:
-        body.append(f'<p class="pn-req">{ON_REQUEST}</p>')
     if p.get('link'):
         href, label = p['link']
         body.append(f'<a class="link-line" href="{href}">{e(label)} {ARROW}</a>')
@@ -785,7 +781,7 @@ def footer(meta: dict) -> str:
         <svg class="north" viewBox="0 0 46 46" aria-label="North arrow"><circle cx="23" cy="23" r="21" fill="none" stroke="currentColor"/><path d="M23 6l7 26-7-5-7 5z" fill="currentColor"/><text x="23" y="44" font-size="7" text-anchor="middle" font-family="DM Mono, monospace" fill="currentColor">N</text></svg>
       </div>
     </div>
-    <div class="tb-foot"><span>© <span data-year>2026</span> {SITE["name"]}</span><span>The 3D house on this site is an original concept, not a client property</span><span>Faridabad · Delhi NCR</span></div>
+    <div class="tb-foot"><span>© <span data-year>2026</span> {SITE["name"]}</span><span>Faridabad · Delhi NCR</span></div>
   </div>
 </footer>'''
 

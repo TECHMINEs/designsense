@@ -322,6 +322,8 @@ function buildModel(s, api, opts) {
   const above = floors.filter((f) => f.name !== "Basement");
   const hasBasement = floors.some((f) => f.name === "Basement");
   const activeIdx = floors.findIndex((f) => f.id === opts.active);
+  // the basement can only be seen with the house lifted off it, so choosing it shows it on its own, cut open
+  const basementView = activeIdx >= 0 && floors[activeIdx].name === "Basement";
   const levelOf = (f) => (f.name === "Basement" ? -1 : above.indexOf(f));
   const topLevel = above.length - 1;
   const group = new THREE.Group();
@@ -330,9 +332,9 @@ function buildModel(s, api, opts) {
 
   floors.forEach((f, fi) => {
     const level = levelOf(f);
-    if (opts.peel && activeIdx >= 0 && fi > activeIdx) return;
+    if ((opts.peel || basementView) && activeIdx >= 0 && fi > activeIdx) return;
     const kit = new Kit();
-    const cut = opts.cut || (opts.peel && fi === activeIdx);
+    const cut = opts.cut || ((opts.peel || basementView) && fi === activeIdx);
     const wallH = cut ? CUT : H;
     const hasBelow = level > 0 || (level === 0 && hasBasement);
 
@@ -478,9 +480,13 @@ function buildModel(s, api, opts) {
     site.box("road", rx0, -0.12, -20, rx1, -0.02, D + 20);
     for (let z = -18; z < D + 18; z += 8) site.box("white", (rx0 + rx1) / 2 - 0.2, -0.02, z, (rx0 + rx1) / 2 + 0.2, 0, z + 4);
   }
-  site.box("surround", -60, -0.3, -60, W + 60, -0.16, D + 60);
+  // the land around the plot: four pieces, so it never closes over a basement dig inside the plot
+  site.box("surround", -60, -0.3, -60, W + 60, -0.16, 0);
+  site.box("surround", -60, -0.3, D, W + 60, -0.16, D + 60);
+  site.box("surround", -60, -0.3, 0, 0, -0.16, D);
+  site.box("surround", W, -0.3, 0, W + 60, -0.16, D);
 
-  return { st, kits, site, labels, group, levelOf, hasBasement, W, D, topLevel };
+  return { st, kits, site, labels, group, levelOf, hasBasement, basementActive: basementView, W, D, topLevel };
 }
 
 /* ------------------------------------------------------------------ labels */
@@ -577,6 +583,7 @@ export function mount(container, api) {
     root.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
       if (o.material && o.userData.label) { o.material.map.dispose(); o.material.dispose(); }
+      else if (o.material && o.userData.ownMat) o.material.dispose();
     });
     scene.remove(root);
     root = null;
@@ -632,6 +639,18 @@ export function mount(container, api) {
       const crown = new THREE.Mesh(crownGeo, mat("plant", zones)); crown.position.set(x, 8.6, z); crown.castShadow = true; crown.receiveShadow = true; crown.name = "Tree crown";
       crown.scale.set(1, 0.9, 1);
       siteGroup.add(trunk, crown);
+    }
+    // looking at the basement: the ground turns see-through, so the floor below the house reads clearly
+    if (model.basementActive) {
+      const SEE = new Set(["grass", "ground", "surround", "road", "paving", "white"]);
+      siteGroup.traverse((o) => {
+        const nm = (o.name || "").replace(/^Site /, "");
+        if (!o.isMesh || !SEE.has(nm)) return;
+        o.material = o.material.clone();
+        o.material.transparent = true; o.material.opacity = 0.22; o.material.depthWrite = false;
+        o.castShadow = false;
+        o.userData.ownMat = true;
+      });
     }
     root.add(siteGroup);
     scene.add(root);

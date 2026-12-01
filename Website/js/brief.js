@@ -687,6 +687,8 @@ function init() {
     const f = form.querySelector(`input[name=facing][value="${s.facing}"]`); if (f) f.checked = true;
     form.querySelectorAll("input[name=feature]").forEach((i) => { i.checked = s.features.includes(i.value); });
     form.elements.basement.checked = s.floors.some((x) => x.name === "Basement");
+    const bl = form.querySelector('label[for="bsmt"]');
+    if (bl) bl.textContent = form.elements.basement.checked ? "Remove the basement" : "Add a basement";
   };
   syncForm(store.get());
 

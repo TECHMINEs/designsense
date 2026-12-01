@@ -635,9 +635,6 @@ function template(full) {
       <section><h4>Materials</h4>
         ${MAT_UI.map(([kind, title, opts]) => `<div class="x3d-mats"><span>${title}</span><div>${opts.map(([val, label, sw], k) => swatch(kind, val, label, sw, k === 0)).join('')}</div></div>`).join('')}
       </section>
-      <footer>
-        <p>An original concept model made for this website. It is not a client's property.</p>
-      </footer>
     </aside>`;
 }
 /* The material panel: [kind, title, [[value, label, swatch]]]. A swatch is a texture name or a #colour. */
