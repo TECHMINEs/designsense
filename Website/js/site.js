@@ -252,8 +252,7 @@ function setupCursor() {
       else if (href && (t.target === "_blank" || /^https?:/.test(href))) text = "Visit ↗";
       else if (t.matches && t.matches("input[type=range]")) text = "Slide";
     }
-    if (!text && e.target.closest(".x3d canvas")) text = "Orbit";
-    cursor.classList.toggle("is-link", !!t || text === "Orbit");
+    cursor.classList.toggle("is-link", !!t);
     cursor.classList.toggle("has-label", !!text);
     label.textContent = text;
     cursor.classList.toggle("on-dark", !!e.target.closest(".night, .cta-big, .menu, .lightbox, .hero3d"));
