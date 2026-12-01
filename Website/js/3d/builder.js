@@ -23,6 +23,7 @@ export function makeMaterials() {
     mullion: std({ color: 0x2b2c2e, roughness: 0.32, metalness: 0.65, envMapIntensity: 1.4 }),
     steel: std({ color: 0xc9ccd0, roughness: 0.18, metalness: 0.95, envMapIntensity: 1.8 }),
     black: std({ color: 0x1d1e20, roughness: 0.5, metalness: 0.35 }),
+    groove: std({ color: 0x97918a, roughness: 0.95 }),
     glass: std({ color: 0xa9c3cb, roughness: 0.03, metalness: 0.18, transparent: true, opacity: 0.3, depthWrite: false, envMapIntensity: 2.2, emissive: 0xffc98a, emissiveIntensity: 0 }),
     rail: std({ color: 0xcfe0e4, roughness: 0.02, metalness: 0.14, transparent: true, opacity: 0.2, depthWrite: false, envMapIntensity: 2.0 }),
     door: std({ map: tex('walnut'), roughness: 0.42, color: 0xffffff }, 1.2),
@@ -189,27 +190,46 @@ export class Builder {
 
 /* A wall along X (fixed z) from x0 to x1, with rectangular openings
    [{ a, b, y0, y1 }] in absolute x / y. */
+/* Exterior plaster gets fine horizontal reveals (shadow-gap grooves) on its outer face,
+   only on the solid parts of the wall, so the large white planes read as crafted, not blank. */
+const REVEAL = 1.1, GROOVE = 0.018;
+function reveals(B, axis, a0, a1, y0, y1, face, out, mat) {
+  if (!mat || mat.name !== 'plaster' || a1 - a0 < 0.6 || !B.M) return;
+  for (let y = Math.ceil((y0 + 0.25) / REVEAL) * REVEAL; y < y1 - 0.2; y += REVEAL) {
+    if (axis === 'x') B.box(a1 - a0, GROOVE, 0.012, B.M.groove, (a0 + a1) / 2, y, face + out * 0.004);
+    else B.box(0.012, GROOVE, a1 - a0, B.M.groove, face + out * 0.004, y, (a0 + a1) / 2);
+  }
+}
+const outerX = (z) => (z <= -7.9 ? -1 : z >= 5.1 ? 1 : 0);   // which side of a wall along X faces outdoors
+const outerZ = (x) => (x <= -6.4 ? -1 : x >= 6.4 ? 1 : 0);
+
+/* A wall along X (fixed z) from x0 to x1, with rectangular openings
+   [{ a, b, y0, y1 }] in absolute x / y. */
 export function wallX(B, x0, x1, z, y0, y1, t, mat, openings = []) {
   const ops = openings.filter((o) => o.b > x0 && o.a < x1).sort((p, q) => p.a - q.a);
+  const out = t >= 0.2 ? outerX(z) : 0;
+  const seg = (a, ya, b, yb) => { B.span(a, ya, z - t / 2, b, yb, z + t / 2, mat); if (out) reveals(B, 'x', a, b, ya, yb, z + out * t / 2, out, mat); };
   let x = x0;
   for (const o of ops) {
-    if (o.a > x) B.span(x, y0, z - t / 2, o.a, y1, z + t / 2, mat);
-    if (o.y0 > y0) B.span(o.a, y0, z - t / 2, o.b, o.y0, z + t / 2, mat);
-    if (o.y1 < y1) B.span(o.a, o.y1, z - t / 2, o.b, y1, z + t / 2, mat);
+    if (o.a > x) seg(x, y0, o.a, y1);
+    if (o.y0 > y0) seg(o.a, y0, o.b, o.y0);
+    if (o.y1 < y1) seg(o.a, o.y1, o.b, y1);
     x = Math.max(x, o.b);
   }
-  if (x < x1) B.span(x, y0, z - t / 2, x1, y1, z + t / 2, mat);
+  if (x < x1) seg(x, y0, x1, y1);
 }
 export function wallZ(B, z0, z1, x, y0, y1, t, mat, openings = []) {
   const ops = openings.filter((o) => o.b > z0 && o.a < z1).sort((p, q) => p.a - q.a);
+  const out = t >= 0.2 ? outerZ(x) : 0;
+  const seg = (a, ya, b, yb) => { B.span(x - t / 2, ya, a, x + t / 2, yb, b, mat); if (out) reveals(B, 'z', a, b, ya, yb, x + out * t / 2, out, mat); };
   let z = z0;
   for (const o of ops) {
-    if (o.a > z) B.span(x - t / 2, y0, z, x + t / 2, y1, o.a, mat);
-    if (o.y0 > y0) B.span(x - t / 2, y0, o.a, x + t / 2, o.y0, o.b, mat);
-    if (o.y1 < y1) B.span(x - t / 2, o.y1, o.a, x + t / 2, y1, o.b, mat);
+    if (o.a > z) seg(z, y0, o.a, y1);
+    if (o.y0 > y0) seg(o.a, y0, o.b, o.y0);
+    if (o.y1 < y1) seg(o.a, o.y1, o.b, y1);
     z = Math.max(z, o.b);
   }
-  if (z < z1) B.span(x - t / 2, y0, z, x + t / 2, y1, z1, mat);
+  if (z < z1) seg(z, y0, z1, y1);
 }
 
 /* Glazing panel in an opening: frame, glass, vertical mullions, sill.

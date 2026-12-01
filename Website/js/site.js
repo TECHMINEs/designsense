@@ -475,6 +475,33 @@ function setupProcess() {
     entries.forEach((en) => { if (en.isIntersecting) set(steps.indexOf(en.target)); });
   }, { rootMargin: "-45% 0px -45% 0px" });
   steps.forEach((st) => io.observe(st));
+  // project switch: every stage swaps to the other house, with a short fade
+  const switches = [...sec.querySelectorAll("[data-proj]")];
+  const visual = sec.querySelector(".process-visual");
+  const go = sec.querySelector(".proc-go");
+  let proj = "pr";
+  const setImg = (img, src, alt, fit) => { img.removeAttribute("srcset"); img.removeAttribute("sizes"); img.src = src; img.alt = alt; img.classList.toggle("contain", fit === "contain"); };
+  const apply = (k) => {
+    figs.forEach((f, i) => {
+      const d = f.dataset, src = d[k + "Src"], alt = d[k + "Alt"], fit = d[k + "Fit"], cap = d[k + "Cap"];
+      setImg(f.querySelector("img"), src, alt, fit);
+      f.querySelector("figcaption").textContent = cap;
+      const st = steps[i];
+      if (st) { st.querySelector(".no").textContent = cap; const m = st.querySelector(".mob-img img"); if (m) setImg(m, src, alt, fit); }
+    });
+    if (go) go.href = go.dataset[k + "Href"];
+  };
+  // fetch the other house's drawings ahead, so a switch never shows an empty frame
+  setTimeout(() => figs.forEach((f) => { const im = new Image(); im.src = f.dataset.agSrc; }), 2500);
+  switches.forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.proj;
+    if (k === proj) return;
+    proj = k;
+    switches.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.proj === k)));
+    if (!visual || reduceMotion) { apply(k); return; }
+    visual.classList.add("swapping");
+    setTimeout(() => { apply(k); requestAnimationFrame(() => visual.classList.remove("swapping")); }, 280);
+  }));
   let ticking = false;
   const progress = () => {
     ticking = false;

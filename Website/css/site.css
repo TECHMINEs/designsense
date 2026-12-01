@@ -1982,3 +1982,41 @@ html[data-theme="dark"] .menu-btn i::before, html[data-theme="dark"] .menu-btn i
 @media (max-width: 600px) { .mandala button .mono { font-size: .5rem; letter-spacing: .06em; } .vz-ico { width: 22px; } .mandala button { padding: .4rem; gap: .25rem; } }
 @media (prefers-reduced-motion: reduce) { .mandala button.on .vz-ico [pathLength] { animation: none; } .mandala-art .lotus { transition: none; } }
 .bb-toast { top: 4.4rem; z-index: 6; }
+
+/* Home: sketch, plan, elevation, 3D, for two houses */
+.process .h2 em { color: var(--plum-300); }
+.proc-switch { display: inline-flex; margin-top: 1.6rem; border: 1px solid var(--line-night); }
+.proc-switch button { display: grid; gap: .1rem; text-align: left; border: 0; background: transparent; color: #d9d2cc; padding: .6rem 1rem; font-size: .92rem; line-height: 1.2; transition: background-color .3s, color .3s; }
+.proc-switch button small { font-size: .68rem; letter-spacing: .08em; color: #8e857f; transition: color .3s; }
+.proc-switch button[aria-pressed="true"] { background: #ece7e3; color: #121011; }
+.proc-switch button[aria-pressed="true"] small { color: #5f5855; }
+.proc-switch button:not([aria-pressed="true"]):hover { background: rgba(255,255,255,.06); }
+.process-visual .proc-switch { position: absolute; left: 1rem; top: 1rem; z-index: 4; margin: 0; border-color: rgba(255,255,255,.18); background: rgba(18,16,17,.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.process-visual figure img { transition: opacity .28s ease, transform 1.4s var(--ease); }
+.process-visual.swapping figure img { opacity: 0; }
+.process-visual img.contain { background: #f6f2ea; }
+.process-visual { aspect-ratio: 16 / 10; }
+.proc-go { margin-top: 1.4rem; color: #ece7e3; }
+@media (min-width: 992px) {
+  .process-grid > div:first-child > .proc-switch { display: none; }
+  .process-visual { width: min(100%, calc(70svh * 16 / 10)); }
+  .process-steps li:last-child { min-height: 46svh; }
+}
+html[data-theme="dark"] .process .h2 em { color: #c9a978; }
+
+/* Home services: six image cards */
+.svc-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.6rem, 3vw, 2.6rem) clamp(1rem, 2vw, 1.6rem); }
+.svc-card { display: block; color: inherit; text-decoration: none; }
+.svc-card .img-frame { aspect-ratio: 4 / 3; overflow: hidden; }
+.svc-card .img-frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
+.svc-card:hover .img-frame img, .svc-card:focus-visible .img-frame img { transform: scale(1.045); }
+.svc-card .sc-t { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line-strong); position: relative; }
+.svc-card .sc-t::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 100%; height: 1px; background: var(--plum); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+.svc-card:hover .sc-t::after, .svc-card:focus-visible .sc-t::after { transform: scaleX(1); }
+.svc-card h3 { font-size: clamp(1.15rem, 1.6vw, 1.45rem); font-weight: 500; letter-spacing: -.01em; margin: 0; transition: color .3s; }
+.svc-card .arr { color: var(--plum); transition: transform .45s var(--ease); }
+.svc-card:hover h3 { color: var(--plum); }
+.svc-card:hover .arr { transform: translateX(5px); }
+.svc-card p { margin: .7rem 0 0; font-size: .95rem; color: var(--muted); max-width: 28rem; }
+@media (max-width: 991.98px) { .svc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .svc-cards { grid-template-columns: 1fr; } }

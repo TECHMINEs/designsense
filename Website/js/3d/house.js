@@ -11,7 +11,7 @@ const T = 0.23;                       // exterior wall thickness
 const XL = -6.5, XR = 6.5, ZB = -8, ZF = 6;
 
 export function buildHouse(M, { interiors = true } = {}) {
-  const B = new Builder();
+  const B = new Builder(); B.M = M;
   const root = new THREE.Group(); root.name = 'concept-house';
   const groups = {
     site: new THREE.Group(), L0: new THREE.Group(), L1: new THREE.Group(), L2: new THREE.Group(), roof: new THREE.Group()
