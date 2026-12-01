@@ -44,7 +44,6 @@ SITE = {
     'phone': '+91 129 419 9722',
     'phone_href': 'tel:+911294199722',
     'email': 'info@designsense.co.in',
-    'hours': '9:30 am – 6:30 pm',
     'address': ['D.S. Towers, 1st Floor', '11/7 Mile Stone, Delhi–Mathura Road', 'Faridabad 121003, Haryana, India'],
 }
 
@@ -77,7 +76,7 @@ def next_sheet(current: str, rel: str) -> str:
     nxt = JOURNEY[(keys.index(current) + 1) % len(JOURNEY)]
     href = dict((k, h) for k, _l, h in NAV)[nxt[0]]
     return (f'<nav class="next-sheet" aria-label="Next page"><div class="wrap"><a href="{href}">'
-            f'<span class="mono">Next sheet · {nxt[1]}</span><strong>{e(nxt[2])}</strong><em>{e(nxt[3])}</em>'
+            f'<span class="mono">Next</span><strong>{e(nxt[2])}</strong><em>{e(nxt[3])}</em>'
             f'<span class="ns-arr" aria-hidden="true">{ARROW}</span></a></div></nav>')
 
 # ---------------------------------------------------------------------------
@@ -90,18 +89,18 @@ SECTORS = [
          line='Rooms that carry a clear sense of purpose and belonging.',
          intro='Total interiors for family homes: drawing rooms, family lounges, kitchens, bedrooms and puja rooms, usually with several options for each room so a family can compare and choose.',
          consider=['Space planning around how the family lives', 'False ceilings, lighting and wall panelling', 'Furniture, upholstery and soft furnishings', 'Marble, wooden flooring and tiles'],
-         images=[('drawing-room-jali.jpg', 'Drawing room with a teak-framed arch and herringbone panel, 3D concept'),
-                 ('living-tufted-wide.jpg', 'Family lounge with tufted sofas under a timber-slat ceiling, 3D concept'),
-                 ('dining-classic.jpg', 'Classic dining room with a crystal chandelier, 3D concept'),
-                 ('bedroom-warm.jpg', 'Warm-toned bedroom with a cove-lit false ceiling, 3D concept')]),
+         images=[('classical-lobby-stair.jpg', 'Sachdeva Residence, New Delhi: the stair hall, completed'),
+                 ('clients/jain-2.jpg', 'Jain Residence, Najafgarh: the dining room, completed'),
+                 ('interior-living-brass-1.jpg', 'Aggarwal Residence, Bhopal: drawing room with brass panels, 3D concept'),
+                 ('drawing-room-jali.jpg', 'Private Residence, Faridabad: drawing room with a teak-framed arch, 3D concept')]),
     dict(slug='residential-architecture', no='02', name='Residential architecture', short='Architecture',
          line='Homes shaped by setting, light and everyday life.',
          intro='Independent homes and farmhouses designed from the plot up: site and Vaastu planning, floor plans for every level, elevations with every material called out, 3D views and working drawings.',
          consider=['Site, boundary and Vaastu-led planning', 'Floor plans with furniture laid out', 'Elevations with materials called out', '3D views from the front, side and corner'],
-         images=[('residence-corner.jpg', 'Private Residence, corner view render'),
-                 ('residence-front.jpg', 'Private Residence, front view render'),
-                 ('villa-exterior-evening.jpg', 'A completed white residence in the late afternoon'),
-                 ('villa-exterior-day.jpg', 'A completed white villa with black slatted gates')]),
+         images=[('clients/bhopal-1.jpg', 'Verma Residence, Gurgaon: stone and timber elevation at dusk, 3D concept'),
+                 ('residence-corner.jpg', 'Private Residence, Faridabad: corner view, 3D concept'),
+                 ('pitampura-elevation.jpg', 'Residence in Pitampura, New Delhi: street elevation at night, 3D concept'),
+                 ('clients/pranav-farmhouse-1.jpg', 'Pranav Farmhouse, Gurgaon: the farmhouse on its lawns')]),
     dict(slug='housing', no='03', name='Housing & residential', short='Housing',
          line='Considered planning for places shared by many households.',
          intro='Group housing and family residences across India and in the UK, from layouts and shared amenities to new elevations for existing sites.',
@@ -112,7 +111,7 @@ SECTORS = [
          line='Clear, welcoming spaces for customers and visitors.',
          intro='Showrooms and clinics planned around the customer: how people arrive, browse and pause, with lighting that sells the product and finishes that last.',
          consider=['Customer journeys and display', 'Lighting focused on the product', 'Glass and mirror to open up the space', 'Durable, easy-care finishes'],
-         images=[('clients/liberty-1.jpg', 'Liberty Shoe Showroom, Agra: display shelving in use'),
+         images=[('clients/liberty-2.jpg', 'Liberty Shoe Showroom, Agra: curved display shelving in use'),
                  ('clients/gp-saree-1.jpg', 'G.P. Saree Showroom, Chandni Chowk: the showroom in use')]),
     dict(slug='institutional', no='05', name='Institutional', short='Institutional',
          line='Durable, legible environments for learning and public use.',
@@ -136,20 +135,22 @@ SECTORS = [
          line='Focused, flexible settings for teams and organisations.',
          intro='Company offices and call centres planned around the work: clear zones, lighting where it is needed and modular systems that can change with the team.',
          consider=['Office planning and zoning', 'Selective, task-focused lighting', 'Modular workstations and storage', 'A colour accent to lift the mood'],
-         images=[('office-workstations-2.jpg', 'Engineering company office, Faridabad: workstation bays under a grid ceiling'),
-                 ('clients/delhi-call-centre-2.jpg', 'Delhi Call Centre, Pusa Road: the operations floor, 3D concept')]),
+         images=[('clients/delhi-call-centre-2.jpg', 'Delhi Call Centre, Pusa Road: the operations floor, 3D concept'),
+                 ('office-workstations-2.jpg', 'Engineering company office, Faridabad: workstation bays under a grid ceiling')]),
     dict(slug='culture-expo', no='09', name='Religious, cultural & expo', short='Culture & expo',
          line='Spaces that give people a reason to gather and explore.',
          intro='Temples, ashrams, a mandir and exhibition stands: places built for gatherings, ceremony and display, where proportion and craft matter.',
          consider=['Visitor flow and gathering spaces', 'Proportion and traditional detail', 'Exhibition stands built to travel', 'Craft and material expression'],
          images=[('clients/lal-bawa-ji-2.jpg', 'Shri Lal Bawa Ji Maharaj Temple, Vrindavan, 3D concept'),
-                 ('clients/ultimate-mats-1.jpg', 'Ultimate mats exhibition stall, Bangalore, 3D concept')]),
+                 ('temple-prayer-hall.jpg', 'Shri Lal Bawa Ji Maharaj Temple, Vrindavan: the prayer hall, completed')]),
 ]
 
 ON_REQUEST = 'Project notes are available on request.'
 
 _LAL_BAWA = [n for n, _w, _h in json.loads((HERE / 'src' / 'clients.json').read_text()).get('lal-bawa-ji', [])]
-LAL_BAWA_CONCEPTS = [(f'clients/{n}.jpg', '3D concept') for n in _LAL_BAWA]
+_LB_CAP = {'lal-bawa-ji-1': 'Roof plan · 3D concept', 'lal-bawa-ji-2': 'The temple and its three shikharas · 3D concept',
+           'lal-bawa-ji-3': 'The carved frontage · 3D concept', 'lal-bawa-ji-4': 'From the approach road · 3D concept'}
+LAL_BAWA_CONCEPTS = [(f'clients/{n}.jpg', _LB_CAP.get(n, '3D concept')) for n in _LAL_BAWA]
 
 PROJECTS = [
     # Residential interiors
@@ -163,8 +164,13 @@ PROJECTS = [
     dict(sector='residential-interiors', name='Gupta Residence', client='Mr. Vinod Gupta', place='Charmwood Village, Eros Garden', status='Design only (2019)'),
     dict(sector='residential-interiors', name='Kishore Residence', client='Mr. Jagat Kishore', place='Varanasi', status='Under construction, started 2024'),
     dict(sector='residential-interiors', name='Jain Residence', client='Mr. Neeraj Jain', place='Najafgarh, Delhi', status='Under construction',
-         note='3D concepts for the drawing room, the partition between the drawing and living rooms, the media wall and the dining area, with the finished family lounge.',
-         photos=[('aj-living-built.jpg', 'The family lounge, completed'),
+         note='The finished rooms, front and garden, followed by the studio\'s 3D concepts for the drawing room, the partition between the drawing and living rooms, the media wall and the dining area.',
+         photos=[('clients/jain-2.jpg', 'Dining room with a long marble table'),
+                 ('clients/jain-8.jpg', 'Living room through folding timber doors'),
+                 ('clients/jain-4.jpg', 'The front of the house'),
+                 ('clients/jain-5.jpg', 'The garden and stone path'),
+                 ('clients/jain-6.jpg', 'Entrance under a glass canopy'),
+                 ('aj-living-built.jpg', 'The family lounge, completed'),
                  ('aj-living-sliding-door.jpg', 'Sliding door from the lobby, mocha brown finish · 3D concept'),
                  ('aj-living-partition.jpg', 'Drawing and living room partition · 3D concept'),
                  ('aj-drawing-room-1.jpg', 'Drawing room · 3D concept'),
@@ -342,6 +348,38 @@ for _p in PROJECTS:
     if _p['name'] == 'Private Residence':
         _p['photos'] = ['residence-corner.jpg', 'residence-front.jpg', 'residence-side.jpg', 'residence-elevation.jpg',
                         'drawing-room-jali.jpg', 'lobby-double-height.jpg', 'dining-classic.jpg', 'bedroom-warm.jpg']
+
+# Cover photo for projects whose first photo from the old site is not the strongest
+COVER = {'Shri Lal Bawa Ji Maharaj Temple': 'clients/lal-bawa-ji-2.jpg', 'Greater Noida Public School': 'clients/gnps-2.jpg',
+         'Vivekananda College': 'clients/vivekananda-2.jpg', 'Varun Towers': 'clients/varun-towers-2.jpg', 'Lav Laxmi Resorts': 'clients/lav-laxmi-2.jpg',
+         'Delhi Call Centre': 'clients/delhi-call-centre-2.jpg', "Dr Gangwani's Clinic": 'clients/gangwani-2.jpg', 'BG Housing': 'clients/bg-housing-3.jpg',
+         'Solanki Residence': 'clients/solanki-3.jpg', 'Liberty Shoe Showroom': 'clients/liberty-2.jpg', 'Giri Residence': 'clients/giri-3.jpg',
+         'Shristi Group Housing': 'clients/shristi-3.jpg', 'Engineering company office': 'office-workstations-2.jpg'}
+for _p in PROJECTS:
+    _c = COVER.get(_p['name'])
+    if _c:
+        _ph = _p['photos']
+        _i = next((i for i, x in enumerate(_ph) if (x[0] if isinstance(x, tuple) else x) == _c), None)
+        if _i:
+            _p['photos'] = [_ph[_i]] + _ph[:_i] + _ph[_i + 1:]
+
+# Order of projects on the Work page and every sector page: the strongest pictures first, drawings next,
+# projects still waiting for photographs last. Ties keep the order above.
+SHOWCASE = ['Aggarwal Residence', 'Shri Lal Bawa Ji Maharaj Temple', 'Meradan Grand', 'Verma Residence', 'Showroom at Expo Mart',
+            'Sachdeva Residence', 'Private Residence', 'Lav Laxmi Resorts', 'Greater Noida Public School', 'Residence in Pitampura',
+            'Jain Residence', 'Moon Cineplex', 'Business Park', 'Shri Siddh Gaufa, Sawai Dham Ashram', 'Pranav Farmhouse',
+            'Four Season Hotel', 'Loyalka Residence', 'Varun Towers', 'Liberty Shoe Showroom', 'Vivekananda College', 'BG Housing',
+            'Yadav Residence', 'Tilpat Sai Mandir', 'G.P. Saree Showroom', 'Shristi Group Housing', 'Engineering company office',
+            'Kukreja Residence|Sector 19, Faridabad', 'Gupta Residence', 'Delhi Call Centre', 'Restaurant interior', 'Amazone Regalia',
+            'Kishore Residence', 'Solanki Residence', 'Batra Residence', 'WHAI EXIM Pvt Ltd', 'Wood Packer Showroom', "Dr Gangwani's Clinic",
+            'Ultimate mats exhibition stall', 'Giri Residence', 'Residence in Coventry', 'Vishvkarma Technical & Management Institute',
+            'Chauhan Residence', 'Kukreja Residence|Sector 14, Faridabad', 'Bansal Residence', 'Cotton Leather Udyog']
+def _rank(p):
+    for key in (f"{p['name']}|{p['place']}", p['name']):
+        if key in SHOWCASE:
+            return SHOWCASE.index(key)
+    return len(SHOWCASE) + (0 if p['photos'] else 100)
+PROJECTS.sort(key=_rank)
 
 SECTOR_BY_SLUG = {s['slug']: s for s in SECTORS}
 for s in SECTORS:
@@ -545,7 +583,7 @@ def sector_page(i: int, s: dict) -> tuple[dict, str]:
   <div class="wrap">
     <div class="sec-head">
       <div><span class="label">Project notes</span><h2 class="h2" data-split>Work in this <em>sector</em>.</h2></div>
-      <div class="sheet-no">{n} project{"s" if n != 1 else ""}<br>From the studio's records</div>
+      
     </div>
     {{{{projects {s["slug"]}}}}}
   </div>
@@ -738,7 +776,7 @@ def footer(meta: dict) -> str:
         <p>Architecture, total interior design and project management since 2001. Part of D.S. Doors India Limited.</p>
       </div>
       <div class="tb-cell"><span class="tb-k">Studio</span><div class="tb-v">{"<br>".join(SITE["address"])}</div></div>
-      <div class="tb-cell"><span class="tb-k">Contact</span><div class="tb-v"><a href="{SITE["phone_href"]}">{SITE["phone"]}</a><br><a href="mailto:{SITE["email"]}">{SITE["email"]}</a><br><span class="tb-small">Office hours {SITE["hours"]} · visits by appointment</span></div></div>
+      <div class="tb-cell"><span class="tb-k">Contact</span><div class="tb-v"><a href="{SITE["phone_href"]}">{SITE["phone"]}</a><br><a href="mailto:{SITE["email"]}">{SITE["email"]}</a><br><span class="tb-small">Visits by appointment</span></div></div>
       <div class="tb-cell"><span class="tb-k">Navigate</span><ul class="tb-links">{links}</ul></div>
       <div class="tb-cell tb-wide"><span class="tb-k">Services</span><ul class="tb-links">{svc}</ul></div>
       <div class="tb-cell tb-sheet"><div><span class="tb-k">Sheet</span><strong>{e(meta.get("sheet", "A-00"))}</strong></div>

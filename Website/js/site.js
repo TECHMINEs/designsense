@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setupMarquee();
     setupProcess();
     setupServiceIndex();
+    setupReel();
     setupHorizontal();
     setupCounters();
     setupParallax();
@@ -1145,3 +1146,48 @@ document.querySelectorAll(".arch-orb").forEach((el) => {
     io.observe(map);
   }
 })();
+
+/* ---------------- Featured reel: one project at a time, full width ---------------- */
+function setupReel() {
+  const reel = document.querySelector("[data-reel]");
+  if (!reel) return;
+  const slides = [...reel.querySelectorAll(".reel-slide")];
+  const k = reel.querySelector(".reel-k"), t = reel.querySelector(".reel-t"), go = reel.querySelector(".reel-go");
+  const count = reel.querySelector(".reel-count b"), bar = reel.querySelector(".reel-bar i");
+  const pad = (n) => String(n).padStart(2, "0");
+  const DUR = 6000;
+  let cur = 0, elapsed = 0, last = 0, paused = false, visible = false;
+  const show = (i) => {
+    cur = (i + slides.length) % slides.length;
+    slides.forEach((sl, n) => sl.classList.toggle("on", n === cur));
+    const sl = slides[cur];
+    reel.classList.remove("cap-in"); void reel.offsetWidth; reel.classList.add("cap-in");
+    k.textContent = sl.dataset.k; t.textContent = sl.dataset.t; go.href = sl.dataset.h;
+    count.textContent = pad(cur + 1);
+    elapsed = 0;
+    if (bar) bar.style.transform = "scaleX(0)";
+  };
+  const tick = (now) => {
+    requestAnimationFrame(tick);
+    const dt = last ? now - last : 0; last = now;
+    if (paused || !visible) return;
+    elapsed += Math.min(dt, 100);
+    if (bar) bar.style.transform = `scaleX(${Math.min(1, elapsed / DUR)})`;
+    if (elapsed >= DUR) show(cur + 1);
+  };
+  reel.querySelector(".reel-prev").addEventListener("click", () => show(cur - 1));
+  reel.querySelector(".reel-next").addEventListener("click", () => show(cur + 1));
+  reel.addEventListener("pointerenter", () => { paused = true; });
+  reel.addEventListener("pointerleave", () => { paused = false; });
+  reel.addEventListener("focusin", () => { paused = true; });
+  reel.addEventListener("focusout", () => { paused = false; });
+  let sx = null;
+  reel.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  reel.addEventListener("touchend", (e) => { if (sx === null) return; const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) show(cur + (d < 0 ? 1 : -1)); sx = null; });
+  if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0.35 }).observe(reel);
+  else visible = true;
+  show(0);
+  if (!reduceMotion) requestAnimationFrame(tick);
+  // the next photo is fetched ahead so a change never shows an empty frame
+  slides.forEach((sl) => { const im = sl.querySelector("img"); if (im) im.loading = "eager"; });
+}

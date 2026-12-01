@@ -118,3 +118,20 @@
 .x3d-hot:hover span, .x3d-hot:focus-visible span { opacity: 1; transform: none; }
 @keyframes x3d-ping { 0% { transform: scale(.7); opacity: .9; } 80%, 100% { transform: scale(1.5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .x3d-hot b::before { animation: none; } }
+
+/* Night mode: the panel, labels and hotspots get dark surfaces with light text (the light-mode whites made text vanish) */
+html[data-theme="dark"] .x3d { --x-line: rgba(236, 231, 227, .14); }
+html[data-theme="dark"] .x3d-panel button { background: #1f1b1c; color: #d8d1cc; border-color: rgba(236, 231, 227, .16); }
+html[data-theme="dark"] .x3d-panel button:hover { border-color: rgba(236, 231, 227, .5); color: #ece7e3; }
+html[data-theme="dark"] .x3d-panel button[aria-pressed="true"] { background: #ece7e3; border-color: #ece7e3; color: #121011; }
+html[data-theme="dark"] .x3d-wide { color: #121011 !important; }
+html[data-theme="dark"] .x3d-wide[aria-pressed="true"] { background: #ece7e3 !important; border-color: #ece7e3 !important; color: #121011 !important; }
+html[data-theme="dark"] .x3d-sw[aria-pressed="true"] { background: #2a2526 !important; color: #ece7e3 !important; }
+html[data-theme="dark"] .x3d-sw i { border-color: rgba(255, 255, 255, .18); }
+html[data-theme="dark"] .x3d-hud .x3d-k { background: rgba(18, 16, 17, .82); color: #ece7e3; }
+html[data-theme="dark"] .x3d-pin { background: rgba(24, 21, 22, .94); color: #ece7e3; }
+html[data-theme="dark"] .x3d-pin:hover { background: var(--x-plum); color: #121011; }
+html[data-theme="dark"] .x3d-hot b { color: #121011; }
+html[data-theme="dark"] .x3d-hot span { background: rgba(24, 21, 22, .9); color: #ece7e3; }
+html[data-theme="dark"] .x3d-tip { color: #121011; }
+html[data-theme="dark"] .x3d-stage { background: radial-gradient(ellipse at 50% 35%, #2a2f33, #171a1d); }
