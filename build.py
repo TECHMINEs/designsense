@@ -141,8 +141,8 @@ SECTORS = [
          line='Spaces that give people a reason to gather and explore.',
          intro='Temples, ashrams, a mandir and exhibition stands: places built for gatherings, ceremony and display, where proportion and craft matter.',
          consider=['Visitor flow and gathering spaces', 'Proportion and traditional detail', 'Exhibition stands built to travel', 'Craft and material expression'],
-         images=[('clients/lal-bawa-ji-2.jpg', 'Shri Lal Bawa Ji Maharaj Temple, Vrindavan, 3D concept'),
-                 ('temple-prayer-hall.jpg', 'Shri Lal Bawa Ji Maharaj Temple, Vrindavan: the prayer hall, completed')]),
+         images=[('ashram-elevation-concept.jpg', 'Shri Siddh Gaufa, Sawai Dham Ashram, Agra: the sandstone gateway, 3D concept'),
+                 ('temple-elephant.jpg', 'Shri Lal Bawa Ji Maharaj Temple, Vrindavan: the carved elephant at the steps, completed')]),
 ]
 
 ON_REQUEST = 'Project notes are available on request.'
@@ -347,10 +347,10 @@ for _p in PROJECTS:
     _p['photos'] = [f'clients/{n}.jpg' for n, _w, _h in _CLIENT_PHOTOS.get(_slug, [])] if _slug else []
     if _p['name'] == 'Private Residence':
         _p['photos'] = ['residence-corner.jpg', 'residence-front.jpg', 'residence-side.jpg', 'residence-elevation.jpg',
-                        'drawing-room-jali.jpg', 'lobby-double-height.jpg', 'dining-classic.jpg', 'bedroom-warm.jpg']
+                        'drawing-room-jali.jpg', 'dining-classic.jpg', 'bedroom-warm.jpg']
 
 # Cover photo for projects whose first photo from the old site is not the strongest
-COVER = {'Shri Lal Bawa Ji Maharaj Temple': 'clients/lal-bawa-ji-2.jpg', 'Greater Noida Public School': 'clients/gnps-2.jpg',
+COVER = {'Shri Lal Bawa Ji Maharaj Temple': 'temple-elephant.jpg', 'Greater Noida Public School': 'clients/gnps-2.jpg',
          'Vivekananda College': 'clients/vivekananda-2.jpg', 'Varun Towers': 'clients/varun-towers-2.jpg', 'Lav Laxmi Resorts': 'clients/lav-laxmi-2.jpg',
          'Delhi Call Centre': 'clients/delhi-call-centre-2.jpg', "Dr Gangwani's Clinic": 'clients/gangwani-2.jpg', 'BG Housing': 'clients/bg-housing-3.jpg',
          'Solanki Residence': 'clients/solanki-3.jpg', 'Liberty Shoe Showroom': 'clients/liberty-2.jpg', 'Giri Residence': 'clients/giri-3.jpg',

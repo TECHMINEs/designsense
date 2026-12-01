@@ -791,15 +791,23 @@ function setupMaterials() {
   const swatches = document.querySelectorAll(".swatch");
   const tex = panel.querySelector(".tex");
   const fields = { name: panel.querySelector("h3"), kind: panel.querySelector(".label"), desc: panel.querySelector(".desc"), use: panel.querySelector("[data-f=use]"), where: panel.querySelector("[data-f=where]"), care: panel.querySelector("[data-f=care]") };
+  const whereRows = panel.querySelectorAll(".where-row");
+  const preload = (s) => { if (s.dataset.img && !s._pre) { s._pre = new Image(); s._pre.src = s.dataset.img; } };
+  swatches.forEach((s) => {
+    s.addEventListener("pointerenter", () => preload(s));
+    s.addEventListener("focus", () => preload(s));
+  });
   swatches.forEach((s) => s.addEventListener("click", () => {
     swatches.forEach((x) => { x.classList.toggle("on", x === s); x.setAttribute("aria-pressed", String(x === s)); });
     const d = s.dataset;
     const show = () => {
       tex.innerHTML = d.img ? `<img src="${d.img}" alt="">` : `<div class="glass"></div>`;
       fields.name.textContent = d.name; fields.kind.textContent = d.kind; fields.desc.textContent = d.desc;
-      fields.use.textContent = d.use; fields.where.textContent = d.where; fields.care.textContent = d.care;
+      fields.use.textContent = d.use; fields.where.textContent = d.where || ""; fields.care.textContent = d.care;
+      whereRows.forEach((r) => { r.hidden = !d.where; });
     };
     if (hasGSAP && !reduceMotion) {
+      gsap.killTweensOf(panel);
       gsap.to(panel, { opacity: 0, y: 10, duration: 0.2, onComplete: () => { show(); gsap.to(panel, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }); } });
     } else show();
   }));
