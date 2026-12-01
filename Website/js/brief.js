@@ -817,11 +817,6 @@ function init() {
   root.querySelector("[data-bb=redo]").addEventListener("click", () => store.redo());
   root.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => store.set((s) => ({ ...s, view: b.dataset.view }), { record: false })));
   root.querySelector("[data-bb=pdf]").addEventListener("click", () => exportPDF(store.get(), form));
-  root.querySelector("[data-bb=share]").addEventListener("click", async () => {
-    const url = `${location.origin}${location.pathname}#plan=${packPlan(store.get())}`;
-    try { await navigator.clipboard.writeText(url); toast("Link copied. Anyone who opens it sees this plan, floor by floor."); }
-    catch (e) { history.replaceState(null, "", `#plan=${packPlan(store.get())}`); toast("The link is now in the address bar. Copy it from there to share this plan."); }
-  });
 
   /* ---- 3D model: loaded the first time the view is opened ---- */
   const model = { box: root.querySelector(".bb-model"), view: null, loading: null, opts: { cut: false, peel: false, explode: 0, labels: true }, queued: false };

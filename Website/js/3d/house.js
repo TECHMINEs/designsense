@@ -45,7 +45,7 @@ function site(B, M) {
   B.plane(24, 30, M.lawn, 0, 0.005, 0);
   B.decal(19, 20, M.aoRect, 0, 0.02, -1.0);
   // neighbours: refined architectural context villas
-  for (const [x, z, w, d, h] of [[-30, 0, 18, 22, 8.4], [30, 0, 18, 22, 8.8], [-24, 34, 20, 16, 8.4], [0, 36, 17, 15, 11.4], [25, 35, 19, 16, 9.0], [0, -36, 26, 18, 9.6]]) {
+  for (const [x, z, w, d, h] of [[-30, 0, 18, 22, 8.4], [30, 0, 18, 22, 8.8], [-24, 34, 20, 16, 8.4], [0, 36, 17, 15, 4.6], [25, 35, 19, 16, 9.0], [0, -36, 26, 18, 9.6]]) {
     neighbourVilla(B, M, x, z, w, d, h);
   }
   // street trees and lamps
@@ -103,7 +103,7 @@ function site(B, M) {
 }
 
 function neighbourVilla(B, M, x, z, w, d, h) {
-  const levels = h > 10 ? 3 : 2;
+  const levels = h > 10 ? 3 : h < 6 ? 1 : 2;
   const fh = 3.2;
   // plinth & recessed ground floor
   B.box(w + 0.4, 0.35, d + 0.4, M.kerb, x, 0.175, z);
@@ -152,7 +152,19 @@ function tree(B, M, x, z, s = 1, kind = 0) {
   ];
   for (const [bx, by, bz, r, mi] of clusters) {
     const m = mats[(baseIdx + mi) % 3];
-    B.ball(r * s, m, x + bx * s, by * s, z + bz * s, 2, 1.08, 0.82, 0.96);
+    B.ball(r * s, m, x + bx * s, by * s, z + bz * s, 3, 1.08, 0.82, 0.96);
+  }
+  // secondary twigs and a ring of small outer clusters, so the silhouette reads as leaves, not balls
+  for (let k = 0; k < 6; k++) {
+    const a = k * 1.047 + baseIdx * 0.4, len = 0.8 * s;
+    B.push(x, 0, z, -a);
+    B.cyl(0.018 * s, 0.035 * s, len, M.trunk, 0.55 * s, 3.05 * s, 0, 5, 0, -0.95);
+    B.pop();
+  }
+  for (let k = 0; k < 14; k++) {
+    const a = k * 0.449 + baseIdx, rr = (1.35 + (k % 3) * 0.18) * s;
+    const yy = (3.1 + ((k * 7) % 5) * 0.38) * s;
+    B.ball((0.38 + (k % 4) * 0.06) * s, (k % 2 ? M.leaf1 : M.leaf2), x + Math.cos(a) * rr, yy, z + Math.sin(a) * rr, 2, 1.1, 0.8, 1.0);
   }
 }
 
@@ -232,13 +244,34 @@ function car(B, M, x, z) {
     B.box(0.05, 0.03, 0.22, M.chrome, sx * 0.91, 0.83, 0.12); // door handle
     B.box(0.05, 0.03, 0.22, M.chrome, sx * 0.91, 0.83, -0.68);
   }
-  // 5-spoke alloy wheels + brake discs
+  // wheels: tyre, dark barrel, five twin spokes, brake disc, calliper and centre cap; flared arches above
   for (const [wx, wz] of [[-0.86, 1.44], [0.86, 1.44], [-0.86, -1.46], [0.86, -1.46]]) {
-    B.cyl(0.34, 0.34, 0.24, M.tyre, wx, 0.34, wz, 28, 0, Math.PI / 2);
-    B.cyl(0.24, 0.24, 0.245, M.black, wx, 0.34, wz, 22, 0, Math.PI / 2);
-    B.cyl(0.22, 0.22, 0.252, M.chrome, wx, 0.34, wz, 10, 0, Math.PI / 2);
-    B.cyl(0.07, 0.07, 0.26, M.black, wx, 0.34, wz, 12, 0, Math.PI / 2);
+    const sx = Math.sign(wx), face = wx + sx * 0.125;
+    B.cyl(0.34, 0.34, 0.24, M.tyre, wx, 0.34, wz, 36, 0, Math.PI / 2);
+    B.cyl(0.25, 0.25, 0.236, M.black, wx, 0.34, wz, 30, 0, Math.PI / 2);
+    B.cyl(0.17, 0.17, 0.2, M.chrome, wx - sx * 0.02, 0.34, wz, 24, 0, Math.PI / 2);   // brake disc
+    B.box(0.06, 0.1, 0.07, M.flower, wx + sx * 0.06, 0.48, wz - 0.1);                  // calliper
+    B.add(new THREE.TorusGeometry(0.235, 0.014, 6, 30), M.chrome, face, 0.34, wz, Math.PI / 2); // rim lip
+    for (let k = 0; k < 5; k++) {
+      const a = k * 1.2566;
+      for (const o of [-0.09, 0.09]) B.box(0.022, 0.2, 0.026, M.chrome, face, 0.34 + Math.cos(a + o) * 0.115, wz + Math.sin(a + o) * 0.115, 0, a + o, 0);
+    }
+    B.cyl(0.055, 0.055, 0.03, M.chrome, face + sx * 0.005, 0.34, wz, 16, 0, Math.PI / 2);
+    B.add(new THREE.TorusGeometry(0.42, 0.035, 6, 24, Math.PI), M.black, wx + sx * 0.02, 0.34, wz, Math.PI / 2);
   }
+  // window trim line, side sill, shark-fin antenna
+  for (const sx of [-1, 1]) {
+    B.box(0.02, 0.02, 2.75, M.chrome, sx * 0.745, 0.935, -0.42);
+    B.box(0.03, 0.05, 2.9, M.black, sx * 0.9, 0.36, 0);
+  }
+  B.add(extrudeProfile([[-0.95, 1.4], [-1.18, 1.4], [-1.17, 1.47]], 0.06, 0.01), M.black, 0, 0, 0);
+  // lamps: split tail lights, fog lamps, number plates
+  for (const sx of [-1, 1]) {
+    B.box(0.32, 0.09, 0.04, M.flower, sx * 0.6, 0.72, -2.36);
+    B.cyl(0.04, 0.04, 0.03, M.lamp, sx * 0.66, 0.42, 2.38, 12, Math.PI / 2, 0);
+  }
+  B.box(0.52, 0.12, 0.02, M.linen, 0, 0.5, -2.39);
+  B.box(0.52, 0.12, 0.02, M.linen, 0, 0.36, 2.41);
   // front grille, DRL headlights, rear LED bar & twin exhausts
   B.box(0.92, 0.2, 0.04, M.black, 0, 0.52, 2.39);
   B.box(0.96, 0.23, 0.02, M.chrome, 0, 0.52, 2.385);

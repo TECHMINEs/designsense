@@ -1981,3 +1981,4 @@ html[data-theme="dark"] .menu-btn i::before, html[data-theme="dark"] .menu-btn i
 .mandala-note .mn-el { display: block; margin-top: .45rem; font-family: var(--f-mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--plum); }
 @media (max-width: 600px) { .mandala button .mono { font-size: .5rem; letter-spacing: .06em; } .vz-ico { width: 22px; } .mandala button { padding: .4rem; gap: .25rem; } }
 @media (prefers-reduced-motion: reduce) { .mandala button.on .vz-ico [pathLength] { animation: none; } .mandala-art .lotus { transition: none; } }
+.bb-toast { top: 4.4rem; z-index: 6; }

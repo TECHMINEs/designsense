@@ -32,7 +32,8 @@ const MATS = {
   plant:  { color: "#6c8c5a", roughness: 1 },
   road:   { color: "#4b4647", roughness: 0.95 },
   paving: { color: "#cdc6bc", roughness: 0.9 },
-  ground: { color: "#d8d2c8", roughness: 1 },
+  ground: { color: "#a7bb92", roughness: 1 },
+  surround: { color: "#4a4543", roughness: 1 },
   stair:  { color: "#d8d1c7", roughness: 0.8 },
   lift:   { color: "#5e5954", roughness: 0.5, metalness: 0.3 },
   car:    { color: "#33414b", roughness: 0.35, metalness: 0.5 }
@@ -477,7 +478,7 @@ function buildModel(s, api, opts) {
     site.box("road", rx0, -0.12, -20, rx1, -0.02, D + 20);
     for (let z = -18; z < D + 18; z += 8) site.box("white", (rx0 + rx1) / 2 - 0.2, -0.02, z, (rx0 + rx1) / 2 + 0.2, 0, z + 4);
   }
-  site.box("ground", -60, -0.3, -60, W + 60, -0.16, D + 60);
+  site.box("surround", -60, -0.3, -60, W + 60, -0.16, D + 60);
 
   return { st, kits, site, labels, group, levelOf, hasBasement, W, D, topLevel };
 }
