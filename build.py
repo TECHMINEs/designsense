@@ -661,7 +661,7 @@ def head(meta: dict, has_x3d: bool) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{{if(localStorage.getItem("ds-theme")==="dark")document.documentElement.dataset.theme="dark"}}catch(e){{}}</script>
+<script>try{{var d=document.documentElement;if(localStorage.getItem("ds-theme")==="dark")d.dataset.theme="dark";if(sessionStorage.getItem("ds-wipe"))d.classList.add("wipe-in")}}catch(e){{}}</script>
 {import_map()}
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -751,7 +751,7 @@ LOADER = '''<div class="loader" aria-hidden="true">
 </div>'''
 
 CHROME_TOP = '''<a class="skip-link" href="#main">Skip to content</a>
-<div class="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="wipe" aria-hidden="true"><div class="wipe-panel"><div class="wipe-mark"><img class="wipe-logo wl-day" src="assets/ds-logo.svg" alt="" width="344" height="262"><img class="wipe-logo wl-night" src="assets/ds-logo-night.svg" alt="" width="344" height="262"><span class="wipe-label"></span><span class="wipe-line"><i></i></span></div></div></div>
 <div class="cursor" aria-hidden="true"><div class="cursor-ring"><b><i></i><i></i><i></i><i></i></b></div><div class="cursor-dot"><i></i></div></div>'''
 
 

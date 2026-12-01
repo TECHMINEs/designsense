@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{if(localStorage.getItem("ds-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<script>try{var d=document.documentElement;if(localStorage.getItem("ds-theme")==="dark")d.dataset.theme="dark";if(sessionStorage.getItem("ds-wipe"))d.classList.add("wipe-in")}catch(e){}</script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/","../js/3d/app.js":"../js/3d/app.js?v=e1cb29b1","../js/3d/builder.js":"../js/3d/builder.js?v=aa619a45","../js/3d/house.js":"../js/3d/house.js?v=6913b3f6","../js/3d/rooms.js":"../js/3d/rooms.js?v=8c164f28","../js/3d/textures.js":"../js/3d/textures.js?v=07296822","../js/3d/viewer.js":"../js/3d/viewer.js?v=92c75364","../js/brief.js":"../js/brief.js?v=4cad9767","../js/brief3d.js":"../js/brief3d.js?v=a602a84d","../js/pdf.js":"../js/pdf.js?v=b0792a43"}}</script>
 <title>Commercial | D.S. Design Sense LLP</title>
 <meta name="description" content="Commercial by D.S. Design Sense LLP: Workable buildings and interiors for changing businesses.">
@@ -18,11 +18,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Instrument+Serif:ital@0;1&family=Jost:wght@300;400;500;600&family=Oswald:wght@300;400;500&family=Open+Sans:wght@600;700&display=swap">
-<link rel="stylesheet" href="../css/site.css?v=547ee094">
+<link rel="stylesheet" href="../css/site.css?v=cd8e5c59">
 </head>
 <body data-page="portfolio" class="page-portfolio">
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="wipe" aria-hidden="true"><div class="wipe-panel"><div class="wipe-mark"><img loading="lazy" decoding="async" class="wipe-logo wl-day" src="../assets/ds-logo.svg" alt="" width="344" height="262"><img loading="lazy" decoding="async" class="wipe-logo wl-night" src="../assets/ds-logo-night.svg" alt="" width="344" height="262"><span class="wipe-label"></span><span class="wipe-line"><i></i></span></div></div></div>
 <div class="cursor" aria-hidden="true"><div class="cursor-ring"><b><i></i><i></i><i></i><i></i></b></div><div class="cursor-dot"><i></i></div></div>
 
 <header class="masthead">
@@ -364,6 +364,6 @@
 <script src="../vendor/gsap.min.js" defer></script>
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
 <script src="../vendor/lenis.min.js" defer></script>
-<script src="../js/site.js?v=b8788b6e" defer></script>
+<script src="../js/site.js?v=6b6d456b" defer></script>
 </body>
 </html>

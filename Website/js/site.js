@@ -100,17 +100,38 @@ function setupPreloader() {
   });
 }
 
-/* ---------------- Page transitions: a quick wipe, with the next page prefetched on hover ---------------- */
+/* ---------------- Page transitions: a paper curtain with a drafting line, held while the next page loads ---------------- */
 function setupPageTransitions() {
+  const root = document.documentElement;
   const wipe = document.querySelector(".wipe");
-  if (!wipe || !hasGSAP || reduceMotion) return;
-  const bars = wipe.querySelectorAll("i");
-  let arriving = false;
-  try { arriving = sessionStorage.getItem("ds-wipe") === "1"; sessionStorage.removeItem("ds-wipe"); } catch (e) { /* storage blocked */ }
-  if (arriving) {
-    gsap.set(bars, { scaleY: 1, transformOrigin: "bottom" });
-    gsap.to(bars, { scaleY: 0, duration: 0.5, ease: "expo.out", stagger: 0.04, delay: 0.02 });
+  let stored = null;
+  try { stored = sessionStorage.getItem("ds-wipe"); sessionStorage.removeItem("ds-wipe"); } catch (e) { /* storage blocked */ }
+  if (!wipe || !hasGSAP || reduceMotion) { root.classList.remove("wipe-in"); return; }
+  const panel = wipe.querySelector(".wipe-panel"), mark = wipe.querySelector(".wipe-mark");
+  const label = wipe.querySelector(".wipe-label"), line = wipe.querySelector(".wipe-line i");
+  const NAMES = { "": "Home", index: "Home", about: "Studio", portfolio: "Work", services: "Services", speciality: "Vaastu & craft", explore: "Explore 3D", contact: "Contact" };
+  const nameFor = (u, a) => {
+    const file = u.pathname.split("/").pop().replace(/\.html$/, "");
+    if (!/\/work\//.test(u.pathname) && file in NAMES) return NAMES[file];
+    const t = (a.getAttribute("aria-label") || a.textContent || "").replace(/\s+/g, " ").trim();
+    return t && t.length <= 30 ? t : "Work";
+  };
+
+  // GSAP owns the transform from here (the CSS translateY(100%) would otherwise be read back as pixels)
+  gsap.set(panel, { y: 0, yPercent: stored ? 0 : 100 });
+
+  // Arriving: the curtain is already down (set before first paint); finish the line, then lift it away
+  if (stored) {
+    label.textContent = (document.title.split(" | ")[0] || "").trim();
+    gsap.set(panel, { yPercent: 0 }); gsap.set(mark, { autoAlpha: 1, y: 0 }); gsap.set(line, { scaleX: 0.72 });
+    root.classList.remove("wipe-in");
+    gsap.timeline({ delay: 0.05 })
+      .to(line, { scaleX: 1, duration: 0.35, ease: "power2.out" })
+      .to(mark, { autoAlpha: 0, y: -14, duration: 0.3, ease: "power2.in" }, 0.25)
+      .to(panel, { yPercent: -100, duration: 0.75, ease: "expo.inOut" }, 0.38)
+      .set(panel, { yPercent: 100 });
   }
+
   const internal = (a) => {
     const u = new URL(a.href, location.href);
     const samePageHash = u.pathname === location.pathname && u.hash;
@@ -126,18 +147,34 @@ function setupPageTransitions() {
   };
   document.addEventListener("pointerover", prefetch, { passive: true });
   document.addEventListener("touchstart", prefetch, { passive: true });
+
+  // Leaving: the curtain rises from below, the page name appears, the line starts drawing
+  let leaving = false;
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]");
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     const u = internal(a);
     if (!u || u.href === location.href) return;
     e.preventDefault();
+    if (leaving) return;
+    leaving = true;
     try { sessionStorage.setItem("ds-wipe", "1"); } catch (err) { /* storage blocked */ }
-    const go = () => { location.href = u.href; };
-    gsap.fromTo(bars, { scaleY: 0, transformOrigin: "bottom" }, { scaleY: 1, duration: 0.36, ease: "expo.in", stagger: 0.03, onComplete: go });
-    setTimeout(go, 700);
+    label.textContent = nameFor(u, a);
+    let gone = false;
+    const go = () => { if (gone) return; gone = true; location.href = u.href; };
+    gsap.timeline({ onComplete: go })
+      .fromTo(panel, { yPercent: 100 }, { yPercent: 0, duration: 0.6, ease: "expo.inOut" })
+      .fromTo(mark, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.32)
+      .fromTo(line, { scaleX: 0 }, { scaleX: 0.72, duration: 0.5, ease: "power2.inOut" }, 0.34);
+    setTimeout(go, 1200);
   });
-  window.addEventListener("pageshow", (e) => { if (e.persisted) gsap.set(bars, { scaleY: 0 }); });
+  // Back/forward from the cache: put the curtain away
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    leaving = false;
+    gsap.killTweensOf([panel, mark, line]);
+    gsap.set(panel, { yPercent: 100 }); gsap.set(mark, { autoAlpha: 0 });
+  });
 }
 
 /* ---------------- Day and night ---------------- */

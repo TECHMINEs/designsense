@@ -259,9 +259,25 @@ html[data-theme="dark"] .cursor-dot i::before, html[data-theme="dark"] .cursor-d
 .loader-bar i { position: absolute; inset: 0; background: var(--plum); transform: scaleX(0); transform-origin: left; }
 .loader.is-done { pointer-events: none; }
 
-.wipe { position: fixed; inset: 0; z-index: 9997; pointer-events: none; display: grid; grid-template-columns: repeat(5, 1fr); }
-.wipe i { background: var(--plum); transform: scaleY(0); transform-origin: bottom; }
-.wipe.is-entering i { transform: scaleY(1); transform-origin: top; }
+/* Page transition: a paper curtain the colour of the page, a hairline leading edge, the firm's mark and a drafting line */
+.wipe { position: fixed; inset: 0; z-index: 9997; pointer-events: none; overflow: hidden; }
+.wipe-panel { position: absolute; inset: -2px 0; display: grid; place-items: center; background: #ecebe8; transform: translateY(100%); will-change: transform; box-shadow: 0 -1px 0 rgba(28,26,27,.14), 0 1px 0 rgba(28,26,27,.14); }
+.wipe-mark { display: grid; justify-items: center; gap: .9rem; opacity: 0; visibility: hidden; }
+.wipe-logo { width: auto; height: 54px; }
+.wipe-label { font-family: var(--f-mono); font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: #625e5c; min-height: 1em; }
+.wipe-line { position: relative; width: 132px; height: 1px; background: rgba(28,26,27,.14); overflow: hidden; }
+.wipe-line i { position: absolute; inset: 0; background: #7a2e5c; transform: scaleX(0); transform-origin: left; }
+.wl-night { display: none; }
+html[data-theme="dark"] .wipe-panel { background: #121011; box-shadow: 0 -1px 0 rgba(236,231,227,.12), 0 1px 0 rgba(236,231,227,.12); }
+html[data-theme="dark"] .wl-day { display: none; }
+html[data-theme="dark"] .wl-night { display: block; }
+html[data-theme="dark"] .wipe-label { color: #a59d98; }
+html[data-theme="dark"] .wipe-line { background: rgba(236,231,227,.14); }
+html[data-theme="dark"] .wipe-line i { background: #a5508a; }
+/* set before first paint on arrival so the new page never flashes; a CSS fallback lifts it if scripts fail */
+html.wipe-in .wipe-panel { transform: none; animation: wipe-safety .01s 2.5s forwards; }
+html.wipe-in .wipe-mark { opacity: 1; visibility: visible; }
+@keyframes wipe-safety { to { transform: translateY(-100%); } }
 
 /* ---------- 7. Reveal helpers ---------- */
 .split-line { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
