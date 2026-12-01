@@ -187,29 +187,35 @@ function setupPageTransitions() {
 
 /* ---------------- Day and night ---------------- */
 function setupTheme() {
+  // three choices: day, night, or match the visitor's device (the default), which follows it live
   const root = document.documentElement;
-  const buttons = document.querySelectorAll("[data-theme-toggle]");
-  const sync = () => {
-    const dark = root.dataset.theme === "dark";
-    buttons.forEach((b) => {
-      b.setAttribute("aria-pressed", String(dark));
-    });
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const buttons = document.querySelectorAll("[data-theme-set]");
+  let pref = "system";
+  try { pref = localStorage.getItem("ds-theme") || "system"; } catch (e) { /* storage blocked */ }
+  const apply = () => {
+    const dark = pref === "dark" || (pref === "system" && mq.matches);
+    if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
+    root.dataset.themePref = pref;
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === pref)));
     // banner logos: the night file keeps the firm's plum and turns only the black and grey light
     document.querySelectorAll(".masthead img.lockup-logo, .minibar .mini-brand img").forEach((img) => {
       img.src = img.getAttribute("src").replace(/ds-logo(-night)?\.svg/, dark ? "ds-logo-night.svg" : "ds-logo.svg");
     });
   };
-  const flip = () => {
-    const dark = root.dataset.theme !== "dark";
-    if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
-    try { localStorage.setItem("ds-theme", dark ? "dark" : "light"); } catch (e) { /* storage blocked */ }
-    sync();
+  const choose = (next) => {
+    if (next === pref) return;
+    const wasDark = root.dataset.theme === "dark";
+    pref = next;
+    try { localStorage.setItem("ds-theme", pref); } catch (e) { /* storage blocked */ }
+    const willDark = pref === "dark" || (pref === "system" && mq.matches);
+    if (wasDark !== willDark && document.startViewTransition && !reduceMotion) document.startViewTransition(apply);
+    else apply();
   };
-  buttons.forEach((b) => b.addEventListener("click", () => {
-    if (document.startViewTransition && !reduceMotion) document.startViewTransition(flip);
-    else flip();
-  }));
-  sync();
+  buttons.forEach((b) => b.addEventListener("click", () => choose(b.dataset.themeSet)));
+  const follow = () => { if (pref === "system") apply(); };
+  if (mq.addEventListener) mq.addEventListener("change", follow); else if (mq.addListener) mq.addListener(follow);
+  apply();
 }
 
 /* ---------------- Masthead + compact bar ---------------- */

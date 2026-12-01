@@ -705,7 +705,7 @@ def head(meta: dict, has_x3d: bool) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{{var d=document.documentElement;if(localStorage.getItem("ds-theme")==="dark")d.dataset.theme="dark";if(sessionStorage.getItem("ds-wipe"))d.classList.add("wipe-in")}}catch(e){{}}</script>
+<script>try{{var d=document.documentElement;var p=localStorage.getItem("ds-theme")||"system";d.dataset.themePref=p;if(p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))d.dataset.theme="dark";if(sessionStorage.getItem("ds-wipe"))d.classList.add("wipe-in")}}catch(e){{}}</script>
 {import_map()}
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -740,7 +740,7 @@ def masthead(current: str) -> str:
       <img class="lockup-logo" src="assets/ds-logo.svg" alt="" width="344" height="262" data-eager>
       <span class="lockup-text"><strong>{SITE["name"]}</strong><span class="tag">Architects <i>|</i> Interior Designers <i>|</i> Project Managers</span></span>
     </a>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode"><span class="tt-thumb" aria-hidden="true"></span><svg class="tt-ico tt-day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="tt-ico tt-night" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></button>
+    <div class="theme-toggle" role="group" aria-label="Theme"><span class="tt-thumb" aria-hidden="true"></span><button type="button" data-theme-set="light" aria-pressed="false" aria-label="Day" title="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button><button type="button" data-theme-set="system" aria-pressed="true" aria-label="Match my device" title="Match my device"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path class="fill" d="M12 4.5a7.5 7.5 0 0 1 0 15Z"/></svg></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Night" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></button></div>
     <button class="menu-btn" type="button" data-menu-open aria-expanded="false" aria-controls="menu">Menu <i aria-hidden="true"></i></button>
   </div>
   <div class="mast-rule" aria-hidden="true"></div>
@@ -750,7 +750,7 @@ def masthead(current: str) -> str:
   <div class="wrap">
     <a class="mini-brand" href="index.html" tabindex="-1"><img src="assets/ds-logo.svg" alt="" width="344" height="262" data-eager><span><strong>{SITE["name"]}</strong><span>{SITE["tagline"]}</span></span></a>
     <ul class="mini-nav">{nav_links(current)}</ul>
-    <button class="theme-toggle" type="button" tabindex="-1" data-theme-toggle aria-pressed="false" aria-label="Night mode"><span class="tt-thumb" aria-hidden="true"></span><svg class="tt-ico tt-day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="tt-ico tt-night" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></button>
+    <div class="theme-toggle" role="group" aria-label="Theme"><span class="tt-thumb" aria-hidden="true"></span><button type="button" tabindex="-1" data-theme-set="light" aria-pressed="false" aria-label="Day" title="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button><button type="button" tabindex="-1" data-theme-set="system" aria-pressed="true" aria-label="Match my device" title="Match my device"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path class="fill" d="M12 4.5a7.5 7.5 0 0 1 0 15Z"/></svg></button><button type="button" tabindex="-1" data-theme-set="dark" aria-pressed="false" aria-label="Night" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></button></div>
     <button class="menu-btn mini-menu" type="button" data-menu-open tabindex="-1">Menu <i aria-hidden="true"></i></button>
   </div>
 </div>

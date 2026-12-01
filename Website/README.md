@@ -55,7 +55,7 @@ Every page ends in a footer drawn as an architectural title block.
 - GSAP 3 with ScrollTrigger, and Lenis, all saved locally in `vendor/`.
 - Google Fonts: Jost, Instrument Serif, Oswald, Open Sans and DM Mono.
 
-The site has day and night themes. Motion is reduced automatically for visitors who ask for it in their device settings.
+The site follows the visitor's device theme by default, with day and night as fixed choices. Motion is reduced automatically for visitors who ask for it in their device settings.
 
 ## Editing
 

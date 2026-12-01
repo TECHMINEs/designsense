@@ -1439,15 +1439,8 @@ html[data-theme="dark"] .bb-rdim, html[data-theme="dark"] .bb-coretxt { fill: #6
 .theme-toggle:hover { border-color: rgba(28,26,27,.45); background: rgba(255,255,255,.6); }
 .theme-toggle:focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; }
 .theme-toggle .tt-thumb { position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #1c1a1b; box-shadow: 0 1px 3px rgba(0,0,0,.18); transition: transform .45s var(--ease), background-color .3s; }
-.theme-toggle .tt-ico { position: relative; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: color .3s, opacity .3s; }
-.theme-toggle .tt-day { color: #fff; margin-left: -1px; }
-.theme-toggle .tt-night { opacity: .7; margin-right: -1px; }
-html[data-theme="dark"] .theme-toggle .tt-thumb { transform: translateX(30px); background: #ece7e3; }
-html[data-theme="dark"] .theme-toggle .tt-day { color: #625e5c; opacity: .7; }
-html[data-theme="dark"] .theme-toggle .tt-night { color: #121011; opacity: 1; }
 .minibar .theme-toggle { position: relative; left: auto; top: auto; transform: none; margin-left: auto; flex: none; }
 html[data-theme="dark"] .minibar .theme-toggle { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.22); color: #b9b1ac; }
-html[data-theme="dark"] .minibar .theme-toggle .tt-day { color: #b9b1ac; }
 @media (max-width: 760px) { .masthead .theme-toggle { left: auto; right: calc(var(--gutter) + 92px); } }
 @media (prefers-reduced-motion: reduce) { .theme-toggle .tt-thumb { transition: none; } }
 /* ---------- Brief Builder: 3D model view ---------- */
@@ -1602,7 +1595,6 @@ html[data-theme="dark"] .mast-nav { border-bottom-color: rgba(236,231,227,.08); 
 html[data-theme="dark"] .mast-nav a { color: #d8d1cc; }
 html[data-theme="dark"] .mast-nav a:hover, html[data-theme="dark"] .mast-nav a[aria-current="page"] { color: #d4b688; }
 html[data-theme="dark"] .masthead .theme-toggle { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.22); color: #b9b1ac; }
-html[data-theme="dark"] .masthead .theme-toggle .tt-day { color: #b9b1ac; }
 html[data-theme="dark"] .hero3d h1 em, html[data-theme="dark"] .hero3d .label { color: #d4b688; }
 
 /* Project tiles: pin the photo to its frame. Safari shrink-wraps <button> content, so width/height:100% alone left photos at their own size */
@@ -1840,3 +1832,26 @@ html[data-theme="dark"] .process .h2 em { color: #c9a978; }
 #bsmt:checked + label { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 #bsmt:checked + label::before { content: "−"; color: var(--plum); margin-right: .1rem; font-size: 1.1em; line-height: 1; }
 html[data-theme="dark"] #bsmt:checked + label { background: transparent; color: #ece7e3; }
+
+/* Theme: day, match my device, night */
+.theme-toggle { width: 94px; padding: 0 3px; justify-content: space-between; gap: 0; }
+.theme-toggle button { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: color .3s, opacity .3s; opacity: .7; }
+.theme-toggle button:hover { opacity: 1; }
+.theme-toggle button:focus-visible { outline: 2px solid var(--plum); outline-offset: 1px; }
+.theme-toggle button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle button svg .fill { fill: currentColor; stroke: none; }
+.theme-toggle button[aria-pressed="true"] { color: #fff; opacity: 1; }
+.theme-toggle .tt-thumb { left: 3px; top: 2px; width: 28px; height: 26px; transform: translateX(0); }
+html[data-theme-pref="system"] .theme-toggle .tt-thumb { transform: translateX(30px); }
+html[data-theme-pref="dark"] .theme-toggle .tt-thumb { transform: translateX(60px); }
+html[data-theme="dark"] .theme-toggle .tt-thumb { background: #ece7e3; }
+html[data-theme="dark"] .theme-toggle button[aria-pressed="true"] { color: #121011; }
+@media (max-width: 760px) { .masthead .theme-toggle { right: calc(var(--gutter) + 92px); } }
+@media (max-width: 760px) {
+  .theme-toggle { width: 80px; height: 30px; padding: 0 2px; }
+  .theme-toggle button { width: 25px; height: 24px; }
+  .theme-toggle button svg { width: 13px; height: 13px; }
+  .theme-toggle .tt-thumb { width: 25px; height: 24px; top: 2px; left: 2px; }
+  html[data-theme-pref="system"] .theme-toggle .tt-thumb { transform: translateX(25.5px); }
+  html[data-theme-pref="dark"] .theme-toggle .tt-thumb { transform: translateX(51px); }
+}
