@@ -8,6 +8,7 @@ The course project folder for the D.S. Design Sense LLP website (due 08 Dec 2026
 | `src/pages/` | Page bodies the site is generated from |
 | `build.py` | Wraps the bodies in the shared banner, menus and footer; holds the client projects and nine sectors; checks links and banned text |
 | `src/clients.json` | The client photo list used by the project galleries |
+| `serve.py` | A local preview server that never caches, so every edit shows on refresh |
 
 The assignment write-up and the raw source material are kept locally and are not part of this repository.
 
@@ -18,7 +19,7 @@ python3 build.py
 ```
 
 ```bash
-python3 -m http.server 5600 --directory Website
+python3 serve.py
 ```
 
 Then open <http://localhost:5600>.

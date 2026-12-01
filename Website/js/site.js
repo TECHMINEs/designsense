@@ -29,15 +29,11 @@ document.addEventListener("DOMContentLoaded", () => {
     setupMast();
     setupStatement();
     setupMarquee();
-    setupProcess();
-    setupServiceIndex();
-    setupReel();
     setupHorizontal();
     setupCounters();
     setupParallax();
     setupChapters();
     setupTimeline();
-    setupDisciplines();
     setupTilt();
   });
 
@@ -48,10 +44,10 @@ document.addEventListener("DOMContentLoaded", () => {
   setupAnatomy();
   setupMaterials();
   setupGallery();
-  setupFilters();
   setupProjects();
   setupToTop();
   setupMandala();
+  setupProcess();
 });
 
 /* ---------------- Smooth scrolling ---------------- */
@@ -465,7 +461,9 @@ function setupProcess() {
   const list = sec.querySelector(".process-steps");
   const count = sec.querySelector(".process-count");
   const n = figs.length;
+  const stageBtns = [...sec.querySelectorAll("[data-stage]")];
   const set = (i) => {
+    stageBtns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
     steps.forEach((st, k) => st.classList.toggle("on", k === i));
     figs.forEach((f, k) => f.classList.toggle("shown", k <= i));
     if (count) count.textContent = `${String(i + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
@@ -488,6 +486,7 @@ function setupProcess() {
       f.querySelector("figcaption").textContent = cap;
       const st = steps[i];
       if (st) { st.querySelector(".no").textContent = cap; const m = st.querySelector(".mob-img img"); if (m) setImg(m, src, alt, fit); }
+      if (stageBtns[i]) stageBtns[i].textContent = cap;
     });
     if (go) go.href = go.dataset[k + "Href"];
   };
@@ -502,6 +501,13 @@ function setupProcess() {
     visual.classList.add("swapping");
     setTimeout(() => { apply(k); requestAnimationFrame(() => visual.classList.remove("swapping")); }, 280);
   }));
+  // the stage buttons scroll the page to that step, so the drawing and the text stay together
+  stageBtns.forEach((b, i) => b.addEventListener("click", () => {
+    const st = steps[i]; if (!st) return;
+    set(i);
+    const y = st.getBoundingClientRect().top + scrollY - innerHeight / 2 + st.offsetHeight / 2;
+    if (lenis) lenis.scrollTo(y, { duration: 1.1 }); else window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
+  }));
   let ticking = false;
   const progress = () => {
     ticking = false;
@@ -511,26 +517,6 @@ function setupProcess() {
   };
   window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(progress); } }, { passive: true });
   progress();
-}
-
-/* ---------------- Service index: floating image follows the cursor ---------------- */
-function setupServiceIndex() {
-  // Calm split view: pointing at (or focusing) a service wipes the framed preview to its image
-  const split = document.querySelector(".svc-split");
-  if (!split) return;
-  const links = [...split.querySelectorAll(".svc-index a")];
-  const figs = [...split.querySelectorAll(".svc-fig")];
-  const num = split.querySelector(".svc-num"), cap = split.querySelector(".svc-cap-t");
-  let cur = 0;
-  const set = (i) => {
-    if (i === cur) return;
-    const prev = cur; cur = i;
-    links.forEach((a, k) => a.classList.toggle("on", k === i));
-    figs.forEach((f, k) => { f.classList.toggle("on", k === i); f.classList.toggle("was", k === prev); });
-    num.textContent = String(i + 1).padStart(2, "0");
-    cap.innerHTML = links[i].querySelector("strong").innerHTML;
-  };
-  links.forEach((a, k) => { a.addEventListener("pointerenter", () => set(k)); a.addEventListener("focus", () => set(k)); });
 }
 
 /* ---------------- Horizontal gallery (desktop pin) ---------------- */
@@ -599,16 +585,6 @@ function setupTimeline() {
     if (!fill || !hasGSAP || reduceMotion) { if (fill) fill.style.transform = "none"; return; }
     const vertical = matchMedia("(max-width: 767.98px)").matches;
     gsap.to(fill, { [vertical ? "scaleY" : "scaleX"]: 1, ease: "none", scrollTrigger: { trigger: tl, start: "top 80%", end: "bottom 60%", scrub: true } });
-  });
-}
-
-/* ---------------- Line icons draw themselves ---------------- */
-function setupDisciplines() {
-  document.querySelectorAll(".disc svg").forEach((svg) => {
-    const parts = svg.querySelectorAll("path, line, rect, circle, polyline");
-    if (!hasGSAP || reduceMotion) return;
-    parts.forEach((p) => { const l = p.getTotalLength ? p.getTotalLength() : 200; p.style.strokeDasharray = l; p.style.strokeDashoffset = l; });
-    gsap.to(parts, { strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut", stagger: 0.08, scrollTrigger: { trigger: svg, start: "top 85%" } });
   });
 }
 
@@ -913,48 +889,22 @@ function setupGallery() {
 /* ---------------- Footer title block ---------------- */
 function setupFooter() {
   const d = new Date();
-  document.querySelectorAll("[data-today]").forEach((el) => {
-    el.textContent = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-  });
   document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = d.getFullYear()));
 }
 
-/* ---------------- Filters: work cards and client project notes ---------------- */
-function setupFilters() {
-  const groups = [["[data-wfilter]", ".work-card", "cat"]];
-  groups.forEach(([chipSel, itemSel, key]) => {
-    const chips = document.querySelectorAll(chipSel);
-    if (!chips.length) return;
-    const items = [...document.querySelectorAll(itemSel)];
-    const attr = chipSel.slice(6, -1);
-    chips.forEach((c) => c.addEventListener("click", () => {
-      const f = c.dataset[attr === "wfilter" ? "wfilter" : "pfilter"];
-      chips.forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
-      const shown = [];
-      items.forEach((it) => {
-        const on = f === "all" || (it.dataset[key] || "").split(" ").includes(f);
-        it.classList.toggle("is-hidden", !on);
-        if (on) shown.push(it);
-      });
-      if (hasGSAP && !reduceMotion) gsap.fromTo(shown, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.025 });
-      if (hasGSAP) ScrollTrigger.refresh();
-    }));
-  });
-}
-
-/* ---------------- Client projects: grid of tiles, sector and status filters, and a side panel ---------------- */
+/* ---------------- Client projects: grid of tiles, a sector filter and a side panel ---------------- */
 function setupProjects() {
   const lists = [...document.querySelectorAll(".pfeatures")];
   if (!lists.length) return;
   const main = document.querySelector(".pfeatures[data-pnotes]");
   const shownEl = document.querySelector(".pf-shown b");
-  const want = { sector: "all", status: "all" };
+  const want = { sector: "all" };
 
   if (main) {
     const items = [...main.querySelectorAll(".pfeature")];
     const apply = () => {
       const shown = items.filter((it) => {
-        const on = (want.sector === "all" || it.dataset.sector === want.sector) && (want.status === "all" || it.dataset.status === want.status);
+        const on = want.sector === "all" || it.dataset.sector === want.sector;
         it.classList.toggle("is-hidden", !on);
         return on;
       });
@@ -967,12 +917,11 @@ function setupProjects() {
       const chips = document.querySelectorAll(sel);
       chips.forEach((c) => c.addEventListener("click", () => {
         chips.forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
-        want[key] = c.dataset[key === "sector" ? "pfilter" : "sfilter"];
+        want[key] = c.dataset.pfilter;
         apply();
       }));
     };
     wire("[data-pfilter]", "sector");
-    wire("[data-sfilter]", "status");
     const modes = document.querySelectorAll("[data-pmode]");
     const setMode = (m) => {
       lists.forEach((l) => { l.dataset.mode = m; });
@@ -1101,13 +1050,6 @@ function setupMandala() {
   pick(cells[2] || cells[0]);
 }
 
-/* ?scrollto=<id> opens a page at a section (used for documentation screenshots) */
-window.addEventListener("load", () => {
-  const id = new URLSearchParams(location.search).get("scrollto");
-  const el = id && document.getElementById(id);
-  if (el) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 70);
-});
-
 /* Closing call to action: the little house tilts towards the pointer */
 document.querySelectorAll(".arch-orb").forEach((el) => {
   if (!finePointer || reduceMotion) return;
@@ -1200,47 +1142,3 @@ document.querySelectorAll(".arch-orb").forEach((el) => {
   }
 })();
 
-/* ---------------- Featured reel: one project at a time, full width ---------------- */
-function setupReel() {
-  const reel = document.querySelector("[data-reel]");
-  if (!reel) return;
-  const slides = [...reel.querySelectorAll(".reel-slide")];
-  const k = reel.querySelector(".reel-k"), t = reel.querySelector(".reel-t"), go = reel.querySelector(".reel-go");
-  const count = reel.querySelector(".reel-count b"), bar = reel.querySelector(".reel-bar i");
-  const pad = (n) => String(n).padStart(2, "0");
-  const DUR = 6000;
-  let cur = 0, elapsed = 0, last = 0, paused = false, visible = false;
-  const show = (i) => {
-    cur = (i + slides.length) % slides.length;
-    slides.forEach((sl, n) => sl.classList.toggle("on", n === cur));
-    const sl = slides[cur];
-    reel.classList.remove("cap-in"); void reel.offsetWidth; reel.classList.add("cap-in");
-    k.textContent = sl.dataset.k; t.textContent = sl.dataset.t; go.href = sl.dataset.h;
-    count.textContent = pad(cur + 1);
-    elapsed = 0;
-    if (bar) bar.style.transform = "scaleX(0)";
-  };
-  const tick = (now) => {
-    requestAnimationFrame(tick);
-    const dt = last ? now - last : 0; last = now;
-    if (paused || !visible) return;
-    elapsed += Math.min(dt, 100);
-    if (bar) bar.style.transform = `scaleX(${Math.min(1, elapsed / DUR)})`;
-    if (elapsed >= DUR) show(cur + 1);
-  };
-  reel.querySelector(".reel-prev").addEventListener("click", () => show(cur - 1));
-  reel.querySelector(".reel-next").addEventListener("click", () => show(cur + 1));
-  reel.addEventListener("pointerenter", () => { paused = true; });
-  reel.addEventListener("pointerleave", () => { paused = false; });
-  reel.addEventListener("focusin", () => { paused = true; });
-  reel.addEventListener("focusout", () => { paused = false; });
-  let sx = null;
-  reel.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
-  reel.addEventListener("touchend", (e) => { if (sx === null) return; const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) show(cur + (d < 0 ? 1 : -1)); sx = null; });
-  if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0.35 }).observe(reel);
-  else visible = true;
-  show(0);
-  if (!reduceMotion) requestAnimationFrame(tick);
-  // the next photo is fetched ahead so a change never shows an empty frame
-  slides.forEach((sl) => { const im = sl.querySelector("img"); if (im) im.loading = "eager"; });
-}

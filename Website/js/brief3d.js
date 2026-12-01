@@ -393,7 +393,7 @@ function buildModel(s, api, opts) {
         }
       }
       furnish(kit, r, r.type, back);
-      if (opts.labels && cut && (fi === activeIdx || opts.explode >= 6)) labels.push({ text: def.label, x: r.x + r.w / 2, z: r.y + r.d / 2, level, floor: fi });
+      if (opts.labels && (fi === activeIdx || (cut && opts.explode >= 6))) labels.push({ text: def.label, x: r.x + r.w / 2, z: r.y + r.d / 2, level, floor: fi, cut });
     }
 
     // stair core: walls, a dog-leg flight up to the next floor, and the lift
@@ -500,7 +500,7 @@ function labelSprite(text) {
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
   const sp = new THREE.Sprite(mat);
-  const scale = 0.032;
+  const scale = 0.038;
   sp.scale.set(w * scale, h * scale, 1);
   sp.renderOrder = 10;
   sp.userData.label = true;
@@ -614,7 +614,8 @@ export function mount(container, api) {
       root.add(g);
       for (const l of model.labels.filter((q) => q.floor === fi)) {
         const sp = labelSprite(l.text);
-        sp.position.set(l.x, CUT + 2.2, l.z);
+        // over a cut-away the label hangs just above the cut; on the closed model it sits just above that floor's roof line
+        sp.position.set(l.x, l.cut ? CUT + 2.2 : FH + 1.6, l.z);
         g.add(sp);
       }
     }

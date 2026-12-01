@@ -178,23 +178,6 @@
 1188
 ]
 ],
-"engineering-office": [
-[
-"engineering-office-1",
-1624,
-1188
-],
-[
-"engineering-office-2",
-1491,
-1800
-],
-[
-"engineering-office-3",
-1624,
-984
-]
-],
 "four-season": [
 [
 "four-season-1",
@@ -364,19 +347,9 @@
 ],
 "jain": [
 [
-"jain-1",
-1013,
-1800
-],
-[
 "jain-2",
 1800,
 1013
-],
-[
-"jain-3",
-1013,
-1800
 ],
 [
 "jain-4",
@@ -612,48 +585,6 @@
 1800
 ]
 ],
-"residential-design": [
-[
-"residential-design-1",
-1800,
-1501
-],
-[
-"residential-design-2",
-1800,
-1368
-],
-[
-"residential-design-3",
-1800,
-1425
-],
-[
-"residential-design-4",
-1800,
-1431
-],
-[
-"residential-design-5",
-1800,
-1249
-],
-[
-"residential-design-6",
-1800,
-1350
-],
-[
-"residential-design-7",
-1800,
-1297
-],
-[
-"residential-design-8",
-1800,
-1173
-]
-],
 "restaurant": [
 [
 "restaurant-1",
@@ -713,13 +644,6 @@
 "solanki-5",
 1624,
 1188
-]
-],
-"tilpat": [
-[
-"tilpat-1",
-1324,
-1800
 ]
 ],
 "ultimate-mats": [

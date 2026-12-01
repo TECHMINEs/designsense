@@ -8,6 +8,4 @@ src/banned.txt
 # raw photographs (client names in filenames and on images); the site uses the cleaned copies in Website/assets
 Fotos/
 
-# local snapshot taken before the v2 redesign
-v1_backup/
 *.zip

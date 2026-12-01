@@ -14,13 +14,13 @@ The centrepiece is **the DS Concept House**: an original three-level home modell
 
 | Page | Highlights |
 |---|---|
-| `index.html` | 3D house hero, the practice and its figures, selected work, six services with hover images, the pinned "sketch, plan, render, build" story, interiors gallery, client marquee |
+| `index.html` | 3D house hero, the opening statement with the sectors it names, the firm's figures, selected work, the "sketch, plan, elevation, 3D" story for two houses, six service cards, interiors gallery, client marquee |
 | `about.html` | History since 2001, ethos, the principal architect, three disciplines, six core values, the DSW Group |
 | `services.html` | Three disciplines, six service chapters with a sticky image, the four-step process |
-| `speciality.html` | Interactive Vaastu grid, four styles, material library, clickable anatomy of a modular kitchen, turnkey woodwork |
-| `portfolio.html` | Filterable selected work, the Private Residence feature, nine sectors, notes on every client project (filterable by sector), gallery with lightbox |
+| `speciality.html` | Vaastu grid with a symbol and element for each zone, four styles, a twelve-material library, clickable anatomy of a modular kitchen, turnkey woodwork |
+| `portfolio.html` | 44 client projects as photo tiles, filterable by sector, each opening in a side panel; nine sectors; a gallery with lightbox |
 | `explore.html` | The full 3D experience, a how-to guide and a floor-by-floor description |
-| `contact.html` | Office line, email, studio address and map; a brief builder with a live massing model that writes the brief into an email; FAQ |
+| `contact.html` | Office line, email, studio address and map; a brief builder that lays out each floor as a plan, an isometric view and a labelled 3D model, then writes the brief into an email; FAQ |
 | `work/private-residence.html` | Case study: drawing-to-render slider, floor-plan explorer with room sizes, elevation material call-outs |
 | `work/interiors.html` | Four options for one room, a filterable interiors gallery, joinery on site |
 | `work/<sector>.html` | Nine sector pages with the firm's own project notes |
@@ -55,7 +55,7 @@ Every page ends in a footer drawn as an architectural title block.
 - GSAP 3 with ScrollTrigger, and Lenis, all saved locally in `vendor/`.
 - Google Fonts: Jost, Instrument Serif, Oswald, Open Sans and DM Mono.
 
-Motion is reduced automatically for visitors who ask for it in their device settings.
+The site has day and night themes. Motion is reduced automatically for visitors who ask for it in their device settings.
 
 ## Editing
 
@@ -85,4 +85,4 @@ Then open <http://localhost:5600>. The 3D model needs a web server; it won't loa
 
 ## Credits
 
-Logo, drawings, renders and photographs © D.S. Design Sense LLP, used with permission. Client names and plot addresses have been removed from the drawings. Three.js is MIT-licensed (`vendor/THREE-LICENSE.txt`).
+Logo, drawings, renders and photographs © D.S. Design Sense LLP, used with permission. Client names and plot addresses have been removed from the drawings. The material swatches and the Vaastu & craft opening photograph are from [Unsplash](https://unsplash.com/license). Three.js is MIT-licensed (`vendor/THREE-LICENSE.txt`).

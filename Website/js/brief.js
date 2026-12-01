@@ -792,8 +792,15 @@ function init() {
   let fresh = new Set();
 
   /* ---- palette ---- */
-  ui.palette.innerHTML = PALETTE.map(([zone, types]) => `<div class="bb-group"><span class="bb-gname"><i style="background:${ZONES[zone].fill};border-color:${ZONES[zone].edge}"></i>${ZONES[zone].label}</span><div class="bb-gbtns">${types.map((t) => `<button type="button" class="bb-add" data-add="${t}"><span>${ROOMS[t].label}</span><small>${ROOMS[t].w}' × ${ROOMS[t].d}'</small><b aria-hidden="true">+</b></button>`).join("")}</div></div>`).join("");
-  ui.palette.addEventListener("click", (e) => { const b = e.target.closest("[data-add]"); if (b) actions.addRoom(b.dataset.add); });
+  ui.palette.innerHTML = PALETTE.map(([zone, types]) => `<div class="bb-group"><span class="bb-gname"><i style="background:${ZONES[zone].fill};border-color:${ZONES[zone].edge}"></i>${ZONES[zone].label}</span><div class="bb-gbtns">${types.map((t) => `<span class="bb-chip"><button type="button" class="bb-add" data-add="${t}"><span>${ROOMS[t].label}</span><small>${ROOMS[t].w}' × ${ROOMS[t].d}'</small><b aria-hidden="true">+</b></button><button type="button" class="bb-rm" data-rm="${t}" hidden aria-label="Remove a ${ROOMS[t].label.toLowerCase()}"><b aria-hidden="true">−</b><em></em></button></span>`).join("")}</div></div>`).join("");
+  ui.palette.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-add]"); if (b) { actions.addRoom(b.dataset.add); return; }
+    // minus: take away the most recently added room of that kind on this floor
+    const m = e.target.closest("[data-rm]"); if (!m) return;
+    const f = activeFloor(store.get());
+    const mine = f.rooms.filter((r) => r.type === m.dataset.rm && !r.parent);
+    if (mine.length) actions.remove(mine[mine.length - 1].id);
+  });
   ui.legend.innerHTML = Object.entries(ZONES).map(([, z]) => `<span><i style="background:${z.fill};border-color:${z.edge}"></i>${z.label}</span>`).join("");
 
   /* ---- form controls bound to state ---- */
@@ -994,6 +1001,13 @@ function init() {
       b.classList.toggle("blocked", !!why);
       b.setAttribute("aria-disabled", String(!!why));
       b.title = why || `Add a ${ROOMS[b.dataset.add].label.toLowerCase()} to the ${f.name.toLowerCase()} floor`;
+    });
+    ui.palette.querySelectorAll("[data-rm]").forEach((b) => {
+      const n = f.rooms.filter((r) => r.type === b.dataset.rm && !r.parent).length;
+      b.hidden = !n;
+      b.querySelector("em").textContent = n > 1 ? n : "";
+      b.closest(".bb-chip").classList.toggle("has", !!n);
+      b.title = `Remove a ${ROOMS[b.dataset.rm].label.toLowerCase()} from the ${f.name.toLowerCase()} floor`;
     });
 
     drawPlan(s, a, f);

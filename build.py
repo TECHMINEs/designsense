@@ -297,7 +297,6 @@ PROJECTS = [
                  ('cotton-leather-elevation-2.jpg', 'Front elevation, option two · drawing'),
                  ('cotton-leather-site.jpg', 'The front during construction')]),
     # Religious, cultural & expo
-    dict(sector='culture-expo', name='Tilpat Sai Mandir', client='', place='Faridabad', status='Completed 2018'),
     dict(sector='culture-expo', name='Ultimate mats exhibition stall', client='', place='Bangalore', status='Completed'),
     dict(sector='culture-expo', name='Shri Lal Bawa Ji Maharaj Temple', client='', place='Vrindavan', status='Completed',
          note='A completed temple in carved pink sandstone and white marble: sculpted niches and pillars, an elephant at the steps, a domed chhatri with jali screens, and a prayer hall with an inlaid marble medallion leading to the sanctum.',
@@ -334,8 +333,8 @@ PHOTO_SLUG = {
     'Vishvkarma Technical & Management Institute': 'vishvkarma', 'Varun Towers': 'varun-towers', 'Moon Cineplex': 'moon-cineplex',
     'Business Park': 'business-park', 'Amazone Regalia': 'amazone-regalia', 'Restaurant interior': 'restaurant',
     'Meradan Grand': 'meradan', 'Four Season Hotel': 'four-season', 'Lav Laxmi Resorts': 'lav-laxmi',
-    'Engineering company office': 'engineering-office', 'WHAI EXIM Pvt Ltd': 'whai-exim', 'Delhi Call Centre': 'delhi-call-centre',
-    'Shri Lal Bawa Ji Maharaj Temple': 'lal-bawa-ji', 'Tilpat Sai Mandir': 'tilpat', 'Ultimate mats exhibition stall': 'ultimate-mats',
+    'WHAI EXIM Pvt Ltd': 'whai-exim', 'Delhi Call Centre': 'delhi-call-centre',
+    'Shri Lal Bawa Ji Maharaj Temple': 'lal-bawa-ji', 'Ultimate mats exhibition stall': 'ultimate-mats',
 }
 _CLIENT_PHOTOS = json.loads((HERE / 'src' / 'clients.json').read_text())
 for _p in PROJECTS:
@@ -367,7 +366,7 @@ SHOWCASE = ['Aggarwal Residence', 'Shri Lal Bawa Ji Maharaj Temple', 'Meradan Gr
             'Sachdeva Residence', 'Private Residence', 'Lav Laxmi Resorts', 'Greater Noida Public School', 'Residence in Pitampura',
             'Jain Residence', 'Moon Cineplex', 'Business Park', 'Shri Siddh Gaufa, Sawai Dham Ashram', 'Pranav Farmhouse',
             'Four Season Hotel', 'Loyalka Residence', 'Varun Towers', 'Liberty Shoe Showroom', 'Vivekananda College', 'BG Housing',
-            'Yadav Residence', 'Tilpat Sai Mandir', 'G.P. Saree Showroom', 'Shristi Group Housing', 'Engineering company office',
+            'Yadav Residence', 'G.P. Saree Showroom', 'Shristi Group Housing', 'Engineering company office',
             'Kukreja Residence|Sector 19, Faridabad', 'Gupta Residence', 'Delhi Call Centre', 'Restaurant interior', 'Amazone Regalia',
             'Kishore Residence', 'Solanki Residence', 'Batra Residence', 'WHAI EXIM Pvt Ltd', 'Wood Packer Showroom', "Dr Gangwani's Clinic",
             'Ultimate mats exhibition stall', 'Giri Residence', 'Residence in Coventry', 'Vishvkarma Technical & Management Institute',
@@ -850,7 +849,9 @@ def add_image_attrs(html: str) -> str:
             if md.exists() and size:
                 mdw = (image_size(md) or (900, 0))[0]
                 mdsrc = src.rsplit('/', 1)[0] + '/' + md.name
-                sizes = '120px' if 'pf-thumb' in m.string[max(0, m.start() - 160):m.start()] else '(max-width: 767px) 100vw, 50vw'
+                # browsers that support sizes="auto" (lazy images only) measure the real width; others use the fallback
+                lazy = 'data-eager' not in tag and 'loading="eager"' not in tag
+                sizes = '120px' if 'pf-thumb' in m.string[max(0, m.start() - 160):m.start()] else ('auto, ' if lazy else '') + '(max-width: 767px) 100vw, 60vw'
                 tag = tag.replace(' src=', f' srcset="{mdsrc} {mdw}w, {src} {size[0]}w" sizes="{sizes}" src=', 1)
         if 'data-eager' in tag:
             tag = tag.replace(' data-eager', '')
