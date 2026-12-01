@@ -1820,10 +1820,13 @@ html[data-theme="dark"] .process .h2 em { color: #c9a978; }
 .proc-stages button[aria-pressed="true"] { background: #ece7e3; color: #121011; }
 .proc-stages button:not([aria-pressed="true"]):hover { color: #fff; background: rgba(255,255,255,.08); }
 .process-visual .proc-switch button, .proc-stages button { cursor: pointer; position: relative; }
-/* Home: the wide card and the card beside it share their rows, so both photos are the same height */
+/* Home: the wide card and the card beside it show their photos at one height.
+   The height is worked out from the grid's own width (12 columns, 8 + 4), so it holds in every browser. */
+.work-grid { container-type: inline-size; --wg: clamp(1rem, 2vw, 1.8rem); }
 @media (min-width: 992px) {
-  .work-grid > .work-card.wide, .work-grid > .work-card.wide + .work-card { display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; align-content: start; }
-  .work-grid > .work-card.wide + .work-card .img-frame { aspect-ratio: auto; height: 100%; }
+  .work-grid > .work-card.wide .img-frame, .work-grid > .work-card.wide + .work-card .img-frame {
+    aspect-ratio: auto; height: calc(((100cqw - 11 * var(--wg)) * 8 / 12 + 7 * var(--wg)) * 0.625);
+  }
 }
 
 /* Brief builder: a minus beside every room type already on the floor */
