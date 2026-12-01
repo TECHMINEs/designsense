@@ -209,7 +209,6 @@ PROJECTS = [
          note='Working plans for a family home, drawn at 1:100 with every dimension: on the ground floor a lobby and stair, a drawing room, the kitchen, a bedroom suite and a long dining and living hall opening to the rear lawn and deck; above, two bedroom suites with walk-in closets, a lounge over the stair, a puja room and a covered terrace.',
          photos=[('kukreja-plan-ground.jpg', 'Ground floor working plan · drawing'),
                  ('kukreja-plan-first.jpg', 'First floor working plan · drawing')]),
-    dict(sector='residential-architecture', name='Sharma Residence', client='Mr. Surender Sharma', place='Sector 14, Faridabad', status='Completed 2024'),
     dict(sector='residential-architecture', name='Bansal Residence', client='Mr. Sandeep Bansal', place='Sector 15, Faridabad', status='Design only',
          note='A compact home on a 30 ft plot: parking and the stair on the stilt floor, then three bedrooms, a dining-cum-drawing room and a kitchen with a puja niche on the upper ground floor.',
          photos=[('bansal-plans.jpg', 'Site plan, stilt floor and upper ground floor · drawing')]),
@@ -323,7 +322,6 @@ PROJECTS = [
                  ('ashram-courtyard-1.jpg', 'Buildings along the courtyard'),
                  ('ashram-temple-dome.jpg', 'The temple across the courtyard'),
                  ('ashram-portal-built.jpg', 'Carved entrance portal')]),
-    dict(sector='culture-expo', name='Kurukshetra Ashram', client='', place='Kurukshetra, Haryana', status='Under construction'),
 ]
 
 PHOTO_SLUG = {
