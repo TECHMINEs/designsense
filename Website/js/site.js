@@ -48,6 +48,8 @@ document.addEventListener("DOMContentLoaded", () => {
   setupMaterials();
   setupGallery();
   setupFilters();
+  setupProjects();
+  setupToTop();
   setupMandala();
 });
 
@@ -146,8 +148,6 @@ function setupTheme() {
     const dark = root.dataset.theme === "dark";
     buttons.forEach((b) => {
       b.setAttribute("aria-pressed", String(dark));
-      b.setAttribute("aria-label", dark ? "Switch to day mode" : "Switch to night mode");
-      b.dataset.cursor = dark ? "Day" : "Night";
     });
   };
   const flip = () => {
@@ -222,43 +222,43 @@ function setupMenu() {
 }
 
 /* ---------------- Drafting-crosshair cursor ---------------- */
+/* The crosshair sits exactly on the pointer; the bracket frame follows a touch behind and
+   opens out over anything clickable. No labels. Touch and pen input hide it. */
 function setupCursor() {
   const cursor = document.querySelector(".cursor");
   if (!cursor || !finePointer) { if (cursor) cursor.remove(); return; }
   document.documentElement.classList.add("has-cursor");
-  const label = cursor.querySelector(".cursor-label");
-  const coords = cursor.querySelector(".cursor-coords");
-  // One element moves on the GPU straight from the pointer event: frame, crosshair and readout stay locked together
-  let x = 0, y = 0, queued = false;
-  const paint = () => {
-    queued = false;
-    coords.textContent = `${String(Math.round(x)).padStart(4, "0")} · ${String(Math.round(y + scrollY)).padStart(4, "0")}`;
+  const dot = cursor.querySelector(".cursor-dot");
+  const ring = cursor.querySelector(".cursor-ring");
+  const follow = reduceMotion ? 1 : 0.24;
+  let x = -100, y = -100, rx = -100, ry = -100, running = false;
+  const place = (el, px, py) => { el.style.transform = `translate3d(${px}px, ${py}px, 0)`; };
+  const tick = () => {
+    rx += (x - rx) * follow; ry += (y - ry) * follow;
+    place(ring, rx, ry);
+    if (Math.abs(x - rx) + Math.abs(y - ry) > 0.2) requestAnimationFrame(tick);
+    else { rx = x; ry = y; place(ring, rx, ry); running = false; }
   };
+  const interactive = "a, button, summary, label, select, [role=button], [tabindex]:not([tabindex='-1']), input[type=range], input[type=radio], input[type=checkbox], .x3d canvas";
+  const typing = "input:not([type=range]):not([type=radio]):not([type=checkbox]), textarea, [contenteditable]";
   window.addEventListener("pointermove", (e) => {
+    if (e.pointerType && e.pointerType !== "mouse") { cursor.classList.remove("is-live"); return; }
     x = e.clientX; y = e.clientY;
-    cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    if (!queued) { queued = true; requestAnimationFrame(paint); }
-    if (!cursor.classList.contains("is-live")) cursor.classList.add("is-live");
+    place(dot, x, y);
+    if (!cursor.classList.contains("is-live")) { rx = x; ry = y; place(ring, x, y); cursor.classList.add("is-live"); }
+    if (!running) { running = true; requestAnimationFrame(tick); }
   }, { passive: true });
-
   document.addEventListener("pointerover", (e) => {
-    const t = e.target.closest("a, button, [data-cursor], input[type=range], label");
-    const named = e.target.closest("[data-cursor]");
-    let text = named ? named.dataset.cursor : "";
-    if (!text && t) {
-      const href = t.getAttribute && t.getAttribute("href");
-      if (href && href.startsWith("tel:")) text = "Call";
-      else if (href && href.startsWith("mailto:")) text = "Write";
-      else if (href && (t.target === "_blank" || /^https?:/.test(href))) text = "Visit ↗";
-      else if (t.matches && t.matches("input[type=range]")) text = "Slide";
-    }
-    cursor.classList.toggle("is-link", !!t);
-    cursor.classList.toggle("has-label", !!text);
-    label.textContent = text;
-    cursor.classList.toggle("on-dark", !!e.target.closest(".night, .cta-big, .menu, .lightbox, .hero3d"));
+    const el = e.target instanceof Element ? e.target : null;
+    if (!el) return;
+    cursor.classList.toggle("is-link", !!el.closest(interactive) && !el.closest(".x3d canvas"));
+    cursor.classList.toggle("is-hidden", !!el.closest(typing));
+    cursor.classList.toggle("on-dark", !!el.closest(".night, .cta-big, .menu, .lightbox, .hero3d, .x3d-modal"));
   });
-  document.addEventListener("pointerleave", () => cursor.style.opacity = "0");
-  document.addEventListener("pointerenter", () => cursor.style.opacity = "");
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") cursor.classList.add("is-down"); }, { passive: true });
+  window.addEventListener("pointerup", () => cursor.classList.remove("is-down"), { passive: true });
+  document.addEventListener("pointerleave", () => cursor.classList.remove("is-live"));
+  window.addEventListener("blur", () => cursor.classList.remove("is-live", "is-down"));
 }
 
 /* ---------------- Magnetic buttons ---------------- */
@@ -816,7 +816,7 @@ function setupFooter() {
 
 /* ---------------- Filters: work cards and client project notes ---------------- */
 function setupFilters() {
-  const groups = [["[data-wfilter]", ".work-card", "cat"], ["[data-pfilter]", ".pfeature", "sector"]];
+  const groups = [["[data-wfilter]", ".work-card", "cat"]];
   groups.forEach(([chipSel, itemSel, key]) => {
     const chips = document.querySelectorAll(chipSel);
     if (!chips.length) return;
@@ -834,6 +834,150 @@ function setupFilters() {
       if (hasGSAP && !reduceMotion) gsap.fromTo(shown, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.025 });
       if (hasGSAP) ScrollTrigger.refresh();
     }));
+  });
+}
+
+/* ---------------- Client projects: grid of tiles, sector and status filters, and a side panel ---------------- */
+function setupProjects() {
+  const lists = [...document.querySelectorAll(".pfeatures")];
+  if (!lists.length) return;
+  const main = document.querySelector(".pfeatures[data-pnotes]");
+  const shownEl = document.querySelector(".pf-shown b");
+  const want = { sector: "all", status: "all" };
+
+  if (main) {
+    const items = [...main.querySelectorAll(".pfeature")];
+    const apply = () => {
+      const shown = items.filter((it) => {
+        const on = (want.sector === "all" || it.dataset.sector === want.sector) && (want.status === "all" || it.dataset.status === want.status);
+        it.classList.toggle("is-hidden", !on);
+        return on;
+      });
+      if (shownEl) shownEl.textContent = shown.length;
+      main.classList.toggle("is-empty", !shown.length);
+      if (hasGSAP && !reduceMotion) gsap.fromTo(shown.slice(0, 12), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.03, clearProps: "transform,opacity" });
+      if (hasGSAP) ScrollTrigger.refresh();
+    };
+    const wire = (sel, key) => {
+      const chips = document.querySelectorAll(sel);
+      chips.forEach((c) => c.addEventListener("click", () => {
+        chips.forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+        want[key] = c.dataset[key === "sector" ? "pfilter" : "sfilter"];
+        apply();
+      }));
+    };
+    wire("[data-pfilter]", "sector");
+    wire("[data-sfilter]", "status");
+    const modes = document.querySelectorAll("[data-pmode]");
+    const setMode = (m) => {
+      lists.forEach((l) => { l.dataset.mode = m; });
+      modes.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pmode === m)));
+      try { localStorage.setItem("ds-pmode", m); } catch (e) { /* storage blocked */ }
+      if (hasGSAP) ScrollTrigger.refresh();
+    };
+    modes.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.pmode)));
+    let saved = null;
+    try { saved = localStorage.getItem("ds-pmode"); } catch (e) { saved = null; }
+    if (saved === "list") setMode("list");
+  }
+
+  // the side panel shows one project in full; the article itself moves in and back out
+  const panel = document.createElement("div");
+  panel.className = "pdrawer";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "Project");
+  panel.innerHTML = `<div class="pd-shade"></div><div class="pd-sheet">
+    <div class="pd-bar"><span class="pd-pos mono"></span>
+      <div class="pd-nav"><button type="button" class="pd-prev" aria-label="Previous project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><button type="button" class="pd-next" aria-label="Next project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+      <button type="button" class="pd-close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    </div><div class="pd-body" data-lenis-prevent></div></div>`;
+  document.body.appendChild(panel);
+  const body = panel.querySelector(".pd-body"), pos = panel.querySelector(".pd-pos");
+  let current = null, marker = null, opener = null;
+  const put = (article) => {
+    if (current) { marker.replaceWith(current); current.classList.remove("in-drawer"); }
+    marker = document.createComment("pd");
+    current = article;
+    article.replaceWith(marker);
+    article.classList.add("in-drawer");
+    body.appendChild(article);
+    body.scrollTop = 0;
+    const list = marker.parentNode;
+    const order = [...list.childNodes].filter((n) => n === marker || (n.nodeType === 1 && n.classList.contains("pfeature") && !n.classList.contains("is-hidden")));
+    const i = order.indexOf(marker);
+    pos.textContent = `${String(i + 1).padStart(2, "0")} / ${String(order.length).padStart(2, "0")}`;
+    panel.querySelector(".pd-prev").disabled = i <= 0;
+    panel.querySelector(".pd-next").disabled = i >= order.length - 1;
+    panel._order = order; panel._i = i;
+  };
+  const open = (article, from) => {
+    opener = from;
+    put(article);
+    panel.classList.add("is-open");
+    document.documentElement.classList.add("pd-locked");
+    if (lenis) lenis.stop();
+    panel.querySelector(".pd-close").focus({ preventScroll: true });
+  };
+  const close = () => {
+    if (!current) return;
+    panel.classList.remove("is-open");
+    document.documentElement.classList.remove("pd-locked");
+    if (lenis) lenis.start();
+    marker.replaceWith(current);
+    current.classList.remove("in-drawer");
+    const back = current.querySelector(".pf-open");
+    current = null; marker = null;
+    (back || opener)?.focus({ preventScroll: true });
+  };
+  const step = (d) => {
+    if (!current) return;
+    const order = panel._order, j = panel._i + d;
+    if (j < 0 || j >= order.length) return;
+    put(order[j]);
+  };
+  panel.querySelector(".pd-close").addEventListener("click", close);
+  panel.querySelector(".pd-shade").addEventListener("click", close);
+  panel.querySelector(".pd-prev").addEventListener("click", () => step(-1));
+  panel.querySelector(".pd-next").addEventListener("click", () => step(1));
+  document.addEventListener("keydown", (e) => {
+    if (!panel.classList.contains("is-open") || document.querySelector(".cg-box.is-open")) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
+    else trapFocus(panel, e);
+  });
+  lists.forEach((l) => l.addEventListener("click", (e) => {
+    const b = e.target.closest(".pf-open");
+    if (!b || l.dataset.mode !== "grid") return;
+    open(b.closest(".pfeature"), b);
+  }));
+}
+
+/* ---------------- Back to top, with a ring that fills as the page is read ---------------- */
+function setupToTop() {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "to-top";
+  b.setAttribute("aria-label", "Back to top");
+  b.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tt-track" cx="22" cy="22" r="20"/><circle class="tt-fill" cx="22" cy="22" r="20" pathLength="100"/><path d="M22 29V15M16 21l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  document.body.appendChild(b);
+  const fill = b.querySelector(".tt-fill");
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const y = scrollY;
+    b.classList.toggle("is-on", y > innerHeight * 1.2);
+    fill.style.strokeDashoffset = String(100 - Math.min(100, (y / Math.max(1, max)) * 100));
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+  b.addEventListener("click", () => {
+    if (lenis) lenis.scrollTo(0, { duration: 1.2 });
+    else scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    const skip = document.getElementById("main");
+    if (skip) setTimeout(() => skip.focus({ preventScroll: true }), 600);
   });
 }
 

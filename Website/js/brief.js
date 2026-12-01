@@ -71,6 +71,37 @@ const PRESETS = {
     Second: ["bedroom", "study", "terrace"] } }
 };
 
+/* ------------------------------------------------------------------ share links */
+/* A plan travels in the address after #plan=, as compact JSON in URL-safe base64, so a
+   family can send each other the same layout without an account or a server. */
+function packPlan(s) {
+  const ids = new Map();
+  let n = 0;
+  s.floors.forEach((f) => f.rooms.forEach((r) => ids.set(r.id, n++)));
+  const data = { v: 1, p: s.plot, f: s.facing, ft: s.features,
+    fl: s.floors.map((f) => [f.name, f.rooms.map((r) => [r.type, r.w, r.d, r.x ?? -1, r.y ?? -1, r.parent ? ids.get(r.parent) : -1])]) };
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  let bin = "";
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function readShared() {
+  const m = location.hash.match(/^#plan=([A-Za-z0-9_-]+)$/);
+  if (!m) return null;
+  try {
+    const bin = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
+    const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+    if (data.v !== 1 || !Array.isArray(data.fl) || !Array.isArray(data.p)) return null;
+    const all = [];
+    const floors = data.fl.slice(0, 5).map(([name, rooms], k) => ({ id: `f${k}`, name: String(name),
+      rooms: rooms.filter((r) => ROOMS[r[0]]).map((r) => { const room = { id: newId(), type: r[0], w: +r[1], d: +r[2], x: r[3] < 0 ? null : +r[3], y: r[4] < 0 ? null : +r[4], _p: r[5] }; all.push(room); return room; }) }));
+    all.forEach((r) => { if (r._p >= 0 && all[r._p]) r.parent = all[r._p].id; delete r._p; });
+    const plot = [Math.max(20, Math.min(200, +data.p[0] || 40)), Math.max(20, Math.min(300, +data.p[1] || 70))];
+    return { plot, facing: ["N", "S", "E", "W"].includes(data.f) ? data.f : "E", features: Array.isArray(data.ft) ? data.ft.map(String) : [], floors, active: floors[0].id, selected: null };
+  } catch (e) { return null; }
+}
+
 /* ------------------------------------------------------------------ store */
 function createStore(initial) {
   let state = initial;
@@ -645,6 +676,8 @@ function init() {
   };
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem("ds-brief-v2") || "null"); } catch (e) { saved = null; }
+  const shared = readShared();
+  if (shared) saved = { ...shared, view: "plan" };
   const valid = saved && Array.isArray(saved.floors) && saved.floors.length && Array.isArray(saved.plot);
   const store = createStore(valid ? { ...blank, ...saved, selected: null } : buildPreset("family", blank));
 
@@ -759,7 +792,7 @@ function init() {
   let fresh = new Set();
 
   /* ---- palette ---- */
-  ui.palette.innerHTML = PALETTE.map(([zone, types]) => `<div class="bb-group"><span class="bb-gname"><i style="background:${ZONES[zone].fill};border-color:${ZONES[zone].edge}"></i>${ZONES[zone].label}</span><div class="bb-gbtns">${types.map((t) => `<button type="button" class="bb-add" data-add="${t}" data-cursor="Add"><span>${ROOMS[t].label}</span><small>${ROOMS[t].w}' × ${ROOMS[t].d}'</small><b aria-hidden="true">+</b></button>`).join("")}</div></div>`).join("");
+  ui.palette.innerHTML = PALETTE.map(([zone, types]) => `<div class="bb-group"><span class="bb-gname"><i style="background:${ZONES[zone].fill};border-color:${ZONES[zone].edge}"></i>${ZONES[zone].label}</span><div class="bb-gbtns">${types.map((t) => `<button type="button" class="bb-add" data-add="${t}"><span>${ROOMS[t].label}</span><small>${ROOMS[t].w}' × ${ROOMS[t].d}'</small><b aria-hidden="true">+</b></button>`).join("")}</div></div>`).join("");
   ui.palette.addEventListener("click", (e) => { const b = e.target.closest("[data-add]"); if (b) actions.addRoom(b.dataset.add); });
   ui.legend.innerHTML = Object.entries(ZONES).map(([, z]) => `<span><i style="background:${z.fill};border-color:${z.edge}"></i>${z.label}</span>`).join("");
 
@@ -784,6 +817,76 @@ function init() {
   root.querySelector("[data-bb=redo]").addEventListener("click", () => store.redo());
   root.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => store.set((s) => ({ ...s, view: b.dataset.view }), { record: false })));
   root.querySelector("[data-bb=pdf]").addEventListener("click", () => exportPDF(store.get(), form));
+  root.querySelector("[data-bb=share]").addEventListener("click", async () => {
+    const url = `${location.origin}${location.pathname}#plan=${packPlan(store.get())}`;
+    try { await navigator.clipboard.writeText(url); toast("Link copied. Anyone who opens it sees this plan, floor by floor."); }
+    catch (e) { history.replaceState(null, "", `#plan=${packPlan(store.get())}`); toast("The link is now in the address bar. Copy it from there to share this plan."); }
+  });
+
+  /* ---- 3D model: loaded the first time the view is opened ---- */
+  const model = { box: root.querySelector(".bb-model"), view: null, loading: null, opts: { cut: false, peel: false, explode: 0, labels: true }, queued: false };
+  const modelOpen = () => {
+    if (model.view) return Promise.resolve(model.view);
+    if (!model.loading) {
+      model.box.classList.add("is-loading");
+      model.loading = import("./brief3d.js").then((m) => {
+        model.view = m.mount(model.box.querySelector(".bb-mcanvas"), { site, core, coreParts, ROOMS, ZONES });
+        model.box.classList.remove("is-loading");
+        return model.view;
+      }).catch(() => {
+        model.box.classList.remove("is-loading");
+        model.box.classList.add("is-failed");
+        model.loading = null;
+        return null;
+      });
+    }
+    return model.loading;
+  };
+  const modelSync = () => {
+    if (model.queued) return;
+    model.queued = true;
+    requestAnimationFrame(() => {
+      model.queued = false;
+      const s = store.get();
+      if (s.view !== "model") return;
+      modelOpen().then((v) => { if (v) v.update(store.get(), { ...model.opts, active: store.get().active }); });
+    });
+  };
+  const fileStem = () => {
+    const s = store.get();
+    return `DS-brief-${s.plot[0]}x${s.plot[1]}-${s.facing}`;
+  };
+  model.box.querySelectorAll("[data-m]").forEach((b) => {
+    const key = b.dataset.m;
+    const ev = b.type === "range" ? "input" : "click";
+    b.addEventListener(ev, () => {
+      if (key === "explode") { model.opts.explode = Number(b.value); modelSync(); return; }
+      if (["cut", "peel", "labels", "spin"].includes(key)) {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(on));
+        if (key === "spin") { model.view?.spin(on); return; }
+        model.opts[key] = on;
+        if (key === "cut" && on && model.opts.explode === 0) {
+          // a cut-away of stacked floors hides the lower ones, so lift them apart
+          const range = model.box.querySelector("[data-m=explode]");
+          model.opts.explode = 10; range.value = 10;
+        }
+        modelSync(); return;
+      }
+      if (key === "reset") { model.view?.reset(); return; }
+      if (key === "png") { modelOpen().then((v) => v?.snapshot(`${fileStem()}-3D.png`)); return; }
+      if (key === "glb") { modelOpen().then((v) => { if (v) { v.update(store.get(), { ...model.opts, active: store.get().active }); v.exportGLB(`${fileStem()}-3D-model.glb`); toast("3D model saved. Open it in Windows 3D Viewer, Blender, SketchUp (with a glTF importer) or any online glTF viewer."); } }); }
+    });
+  });
+  root.querySelector("[data-bb=glb]").addEventListener("click", () => {
+    if (store.get().view !== "model") store.set((s) => ({ ...s, view: "model" }), { record: false });
+    modelOpen().then((v) => {
+      if (!v) { toast("The 3D model needs WebGL, which this browser has turned off."); return; }
+      v.update(store.get(), { ...model.opts, active: store.get().active });
+      v.exportGLB(`${fileStem()}-3D-model.glb`);
+      toast("3D model saved as a .glb file, at real scale in metres.");
+    });
+  });
 
   ui.tabs.addEventListener("click", (e) => {
     const b = e.target.closest("[data-floor]"); if (!b) return;
@@ -901,12 +1004,13 @@ function init() {
     drawPlan(s, a, f);
     drawIso(s, a, f);
     ui.stage.dataset.view = s.view;
+    if (s.view === "model") modelSync();
     root.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === s.view)));
     root.querySelector("[data-bb=undo]").disabled = !store.canUndo();
     root.querySelector("[data-bb=redo]").disabled = !store.canRedo();
 
     if (switched && lastFloor !== null) from(ui.stage.querySelectorAll(`.bb-${s.view} [data-room]`), { opacity: 0, y: 6, duration: 0.45, stagger: 0.025, ease: "power3.out" });
-    if (viewChanged && lastView !== null) from(s.view === "iso" ? ui.iso : ui.plan, { opacity: 0, scale: 0.96, transformOrigin: "50% 50%", duration: 0.5, ease: "power3.out" });
+    if (viewChanged && lastView !== null && s.view !== "model") from(s.view === "iso" ? ui.iso : ui.plan, { opacity: 0, scale: 0.96, transformOrigin: "50% 50%", duration: 0.5, ease: "power3.out" });
     if (fresh.size) {
       fresh.forEach((id) => { const n = ui.stage.querySelector(`.bb-${s.view} [data-room="${id}"]`); if (n) from(n, { opacity: 0, scale: 0.7, transformOrigin: "50% 50%", duration: 0.5, ease: "back.out(1.6)" }); });
       fresh = new Set();
@@ -1051,6 +1155,7 @@ function init() {
   store.subscribe(render);
   onPlot();
   render(store.get());
+  if (shared) setTimeout(() => { root.scrollIntoView({ block: "start" }); toast("A shared plan is open. Change anything; it stays on this device."); }, 500);
 
   /* ---- send ---- */
   const rules = {

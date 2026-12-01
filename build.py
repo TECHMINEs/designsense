@@ -75,7 +75,7 @@ def next_sheet(current: str, rel: str) -> str:
         return ''
     nxt = JOURNEY[(keys.index(current) + 1) % len(JOURNEY)]
     href = dict((k, h) for k, _l, h in NAV)[nxt[0]]
-    return (f'<nav class="next-sheet" aria-label="Next page"><div class="wrap"><a href="{href}" data-cursor="Next">'
+    return (f'<nav class="next-sheet" aria-label="Next page"><div class="wrap"><a href="{href}">'
             f'<span class="mono">Next sheet · {nxt[1]}</span><strong>{e(nxt[2])}</strong><em>{e(nxt[3])}</em>'
             f'<span class="ns-arr" aria-hidden="true">{ARROW}</span></a></div></nav>')
 
@@ -105,7 +105,7 @@ SECTORS = [
          line='Considered planning for places shared by many households.',
          intro='Group housing and family residences across India and in the UK, from layouts and shared amenities to new elevations for existing sites.',
          consider=['Housing layouts and unit planning', 'Shared amenities and circulation', 'New elevations for existing buildings', 'Coordination with consultants on site'],
-         images=[('clients/bhopal-1.jpg', 'Aggarwal Residence, Bhopal: the street front at dusk, 3D concept'),
+         images=[('timber-house-front.jpg', 'Aggarwal Residence, Bhopal: the house under its timber roof, 3D concept'),
                  ('clients/shristi-3.jpg', 'Shristi Group Housing, Jaipur: aerial view of the layout')]),
     dict(slug='retail-clinics', no='04', name='Showrooms & clinics', short='Showrooms',
          line='Clear, welcoming spaces for customers and visitors.',
@@ -190,8 +190,14 @@ PROJECTS = [
                  ('pitampura-facade-built.jpg', 'Balconies and timber soffits, on site'),
                  ('terrace-pergola-1.jpg', 'Roof terrace with a timber pergola and stone cladding'),
                  ('terrace-pergola-2.jpg', 'Pergola on steel columns over the terrace deck')]),
+    dict(sector='residential-architecture', name='Residence with a sunken garden', client='', place='',
+         note='Working floor plans for two levels, drawn at 1:100 with every room size and floor level: a foyer and mandir court with water bodies, a sunken garden, a pool along the rear, and above, the bedrooms around a cut-out over the dining hall.',
+         photos=[('working-plan-ground.jpg', 'Ground floor working plan · drawing'),
+                 ('working-plan-upper.jpg', 'First floor working plan · drawing')]),
     dict(sector='residential-architecture', name='Sharma Residence', client='Mr. Surender Sharma', place='Sector 14, Faridabad', status='Completed'),
-    dict(sector='residential-architecture', name='Bansal Residence', client='Mr. Bansal', place='Sector 15, Faridabad', status='Design only'),
+    dict(sector='residential-architecture', name='Bansal Residence', client='Mr. Sandeep Bansal', place='Sector 15, Faridabad', status='Design only',
+         note='A compact home on a 30 ft plot: parking and the stair on the stilt floor, then three bedrooms, a dining-cum-drawing room and a kitchen with a puja niche on the upper ground floor.',
+         photos=[('bansal-plans.jpg', 'Site plan, stilt floor and upper ground floor · drawing')]),
     dict(sector='residential-architecture', name='Verma Residence', client='Mr. Verma', place='Sector 15A, Gurgaon', status='Completed'),
     dict(sector='residential-architecture', name='Chauhan Residence', client='Mr. Anil Chauhan', place='Sector 52, Noida', status='Completed'),
     dict(sector='residential-architecture', name='BG Housing', client='', place='Sohna, Gurgaon', status='Completed'),
@@ -201,7 +207,22 @@ PROJECTS = [
     dict(sector='housing', name='Shristi Group Housing', client='', place='Jaipur', status='Completed 2016'),
     dict(sector='housing', name='Giri Residence', client='Mr. Mithlesh Giri', place='Sector 1, IMT Manesar, Gurgaon', status='Completed'),
     dict(sector='housing', name='Residence in Coventry', client='Mr. Rakesh (Bobby)', place='Poppy Field Court, Coventry, UK', status='Design only'),
-    dict(sector='housing', name='Aggarwal Residence', client='Mr. Anil Aggarwal', place='Bhopal', status='Under construction'),
+    dict(sector='housing', name='Aggarwal Residence', client='Mr. Anil Aggarwal', place='Bhopal', status='Under construction',
+         note='A wide, low house under a timber roof that runs out over the car porch, with a 20 ft wood-and-glass door into a double-height living and dining hall. The set closes with the ground floor plan and an alternative elevation in stone and timber.',
+         photos=[('timber-house-front.jpg', 'Front elevation under the timber roof · 3D concept'),
+                 ('timber-house-corner.jpg', 'Corner view with the lit stone screen · 3D concept'),
+                 ('timber-house-porch.jpg', 'The car porch beneath the roof overhang · 3D concept'),
+                 ('timber-house-aerial.jpg', 'From above: porch, drive and front lawn · 3D concept'),
+                 ('interior-living-double.jpg', 'Double-height living room with the tall timber doors · 3D concept'),
+                 ('interior-living-cream.jpg', 'Living room in cream and walnut · 3D concept'),
+                 ('interior-living-brass-1.jpg', 'Drawing room with brass wall panels · 3D concept'),
+                 ('interior-living-brass-2.jpg', 'Drawing room, the textured wall · 3D concept'),
+                 ('interior-bedroom-arch-1.jpg', 'Bedroom with an arched wallpaper panel · 3D concept'),
+                 ('interior-bedroom-arch-2.jpg', 'The same bedroom towards the wardrobe · 3D concept'),
+                 ('interior-lounge-media.jpg', 'Lounge and media wall · 3D concept'),
+                 ('aggarwal-ground-floor-plan.jpg', 'Ground floor plan · drawing'),
+                 ('clients/bhopal-1.jpg', 'An alternative elevation in stone and timber, at dusk · 3D concept'),
+                 ('aggarwal-elevation-option.jpg', 'The alternative elevation, front view · 3D concept')]),
     # Showrooms & clinics
     dict(sector='retail-clinics', name='G.P. Saree Showroom', client='', place='Chandni Chowk, Delhi', status='Completed',
          brief='A two-storey showroom of 3,000 sq ft on the ground and second floors.',
@@ -233,7 +254,8 @@ PROJECTS = [
                  ('expo-facade-signage.jpg', 'Shopfront signage along the arcade'),
                  ('expo-corridor-1.jpg', 'The glazed shopfronts before fit-out'),
                  ('expo-corridor-2.jpg', 'Arcade frontage before fit-out'),
-                 ('expo-corridor-vertical.jpg', 'Looking down the arcade')]),
+                 ('expo-corridor-vertical.jpg', 'Looking down the arcade'),
+                 ('expo-mart-plan.jpg', 'Plan of the two showrooms off the gallery · drawing')]),
     # Hotels & resorts
     dict(sector='hospitality', name='Meradan Grand', client='', place='Varanasi · 128 rooms', status='Completed',
          brief='A 128-room hotel of rooms and suites, with every luxurious bedroom designed in its own style and theme.',
@@ -294,7 +316,7 @@ PHOTO_SLUG = {
     'Kukreja Residence': 'kukreja', 'Loyalka Residence': 'loyalka', 'Gupta Residence': 'gupta', 'Kishore Residence': 'kishore',
     'Jain Residence': 'jain', 'Pranav Farmhouse': 'pranav-farmhouse', 'Residential design': 'residential-design',
     'Shristi Group Housing': 'shristi', 'BG Housing': 'bg-housing', 'Solanki Residence': 'solanki', 'Giri Residence': 'giri',
-    'Batra Residence': 'batra', 'Residence in Coventry': 'coventry', 'Aggarwal Residence': 'bhopal',
+    'Batra Residence': 'batra', 'Residence in Coventry': 'coventry', 
     'G.P. Saree Showroom': 'gp-saree', 'Wood Packer Showroom': 'wood-packer', "Dr Gangwani's Clinic": 'gangwani',
     'Liberty Shoe Showroom': 'liberty', 'Greater Noida Public School': 'gnps', 'Vivekananda College': 'vivekananda',
     'Vishvkarma Technical & Management Institute': 'vishvkarma', 'Varun Towers': 'varun-towers', 'Moon Cineplex': 'moon-cineplex',
@@ -341,19 +363,38 @@ def image_size(path: Path):
         return None
 
 
+STATUS_LABEL = {'completed': 'Completed', 'construction': 'Under construction', 'design': 'Design only', 'other': 'Concepts & proposals'}
+
+
+def status_key(text: str) -> str:
+    t = (text or '').lower()
+    if not t:
+        return ''
+    if 'under construction' in t:
+        return 'construction'
+    if 'concept' in t or 'proposal' in t or 'drawings' in t:
+        return 'other'
+    if t.startswith('completed') or 'built' in t:
+        return 'completed'
+    if 'design' in t:
+        return 'design'
+    return 'other'
+
+
 def project_card(p: dict, show_sector: bool) -> str:
     """A client feature: the firm's notes on one side, a photo gallery on the other."""
     s = SECTOR_BY_SLUG[p['sector']]
     has_notes = bool(p.get('brief') or p.get('concept') or p.get('note'))
     meta = []
+    skey = status_key(p.get('status', ''))
     if p.get('client'):
-        meta.append(f'<span><b>Client</b>{e(p["client"])}</span>')
+        meta.append(f'<span class="m-client"><b>Client</b>{e(p["client"])}</span>')
     if p.get('place'):
-        meta.append(f'<span><b>Location</b>{e(p["place"])}</span>')
+        meta.append(f'<span class="m-place"><b>Location</b>{e(p["place"])}</span>')
     if p.get('status'):
-        meta.append(f'<span><b>Status</b>{e(p["status"])}</span>')
+        meta.append(f'<span class="m-status"><b>Status</b><em class="st st-{skey}">{e(p["status"])}</em></span>')
     if show_sector:
-        meta.append(f'<span><b>Sector</b><a href="work/{s["slug"]}.html">{e(s["name"])}</a></span>')
+        meta.append(f'<span class="m-sector"><b>Sector</b><a href="work/{s["slug"]}.html">{e(s["name"])}</a></span>')
     body = []
     if p.get('brief'):
         body.append(f'<div class="pn-block"><h4>Project brief</h4><p>{e(p["brief"])}</p></div>')
@@ -379,12 +420,18 @@ def project_card(p: dict, show_sector: bool) -> str:
             f'{f" data-cap={chr(34)}{e(cap)}{chr(34)}" if cap else ""} aria-pressed="{"true" if k == 0 else "false"}" aria-label="Show photo {k + 1} of {len(photos)}{": " + e(cap) if cap else ""}">'
             f'<img src="assets/{ph}" alt=""></button>' for k, (ph, cap) in enumerate(photos))
         gallery = (f'<div class="pf-gallery" data-cgal data-title="{e(p["name"])}">'
-                   f'<button type="button" class="pf-main" aria-label="Enlarge photos of {e(p["name"])}" data-cursor="View">'
+                   f'<button type="button" class="pf-main" aria-label="Enlarge photos of {e(p["name"])}">'
                    f'<img src="assets/{first}" alt="{e(alt)}"><span class="pf-count">01 / {len(photos):02d}</span>'
                    f'<span class="pf-cap">{e(first_cap)}</span></button>'
                    f'<div class="pf-thumbs">{thumbs}</div></div>')
     cls = 'pfeature' + ('' if photos else ' no-photos')
-    return (f'<article class="{cls}" data-sector="{s["slug"]}">'
+    if not photos:
+        initials = ''.join(w[0] for w in re.findall(r"[A-Za-z][A-Za-z.']*", p['name'])[:2]).upper()
+        gallery = (f'<div class="pf-ph" aria-hidden="true"><span class="mono">{s["no"]} · {e(s["short"])}</span>'
+                   f'<strong>{e(initials)}</strong><small>Photographs to follow</small></div>')
+    count = len(photos)
+    return (f'<article class="{cls}" data-sector="{s["slug"]}" data-status="{skey}" data-photos="{count}">'
+            f'<button type="button" class="pf-open" aria-label="Open {e(p["name"])}"></button>'
             f'<div class="pf-text"><header><span class="pn-no mono">{s["no"]} · {e(s["short"])}</span><h3>{e(p["name"])}</h3>'
             f'<div class="pn-meta">{"".join(meta)}</div></header>{"".join(body)}</div>{gallery}</article>')
 
@@ -394,10 +441,24 @@ def block_projects(arg: str) -> str:
         chips = ['<button class="chip" type="button" data-pfilter="all" aria-pressed="true">All<span class="count">%d</span></button>' % len(PROJECTS)]
         for s in SECTORS:
             chips.append(f'<button class="chip" type="button" data-pfilter="{s["slug"]}" aria-pressed="false">{e(s["short"])}<span class="count">{len(s["projects"])}</span></button>')
+        counts = {}
+        for p in PROJECTS:
+            k = status_key(p.get('status', ''))
+            counts[k] = counts.get(k, 0) + 1
+        schips = ['<button class="chip" type="button" data-sfilter="all" aria-pressed="true">Any status</button>']
+        for k in ('completed', 'construction', 'design', 'other'):
+            if counts.get(k):
+                schips.append(f'<button class="chip" type="button" data-sfilter="{k}" aria-pressed="false"><i class="st-dot st-{k}" aria-hidden="true"></i>{STATUS_LABEL[k]}<span class="count">{counts[k]}</span></button>')
+        mode = ('<div class="pmode" role="group" aria-label="Layout"><button type="button" data-pmode="grid" aria-pressed="true">'
+                '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.5h5v5h-5zM9.5 1.5h5v5h-5zM1.5 9.5h5v5h-5zM9.5 9.5h5v5h-5z" fill="none" stroke="currentColor"/></svg>Grid</button>'
+                '<button type="button" data-pmode="list" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13M1.5 8h13M1.5 13.5h13" fill="none" stroke="currentColor"/></svg>In full</button></div>')
         cards = ''.join(project_card(p, True) for p in PROJECTS)
-        return f'<div class="pfilters" role="group" aria-label="Filter projects by sector">{"".join(chips)}</div><div class="pfeatures" data-pnotes>{cards}</div>'
+        return (f'<div class="pfilters" role="group" aria-label="Filter projects by sector"><span class="pf-label mono">Sector</span>{"".join(chips)}</div>'
+                f'<div class="pfilters pfilters-2"><div class="pf-row" role="group" aria-label="Filter projects by status"><span class="pf-label mono">Status</span>{"".join(schips)}</div>{mode}</div>'
+                f'<p class="pf-shown mono" aria-live="polite"><b>{len(PROJECTS)}</b> projects shown</p>'
+                f'<div class="pfeatures" data-pnotes data-mode="grid">{cards}</div>')
     s = SECTOR_BY_SLUG[arg]
-    return f'<div class="pfeatures">{"".join(project_card(p, False) for p in s["projects"])}</div>'
+    return f'<div class="pfeatures" data-mode="grid">{"".join(project_card(p, False) for p in s["projects"])}</div>'
 
 
 def block_sectors(_arg: str) -> str:
@@ -555,7 +616,7 @@ def arch_orb(href: str, label: str, aria: str, extra: str = '') -> str:
            f'<g class="ao-g ao-g0">{base}{l0}{glaz0}{door}{perg}</g>'
            f'<g class="ao-g ao-g1">{l1}{strip}{louv}</g>'
            f'<g class="ao-g ao-g2">{roof}</g></g>{north}</svg>')
-    return (f'<a class="arch-orb{extra}" href="{href}" aria-label="{e(aria)}" data-cursor="Open">{svg}'
+    return (f'<a class="arch-orb{extra}" href="{href}" aria-label="{e(aria)}">{svg}'
             f'<span class="ao-label"><b>{e(label)}</b><i>{"Plan it floor by floor" if label == "Brief" else "Start your project"} →</i></span></a>')
 
 
@@ -635,7 +696,7 @@ def masthead(current: str) -> str:
       <img class="lockup-logo" src="assets/ds-logo.svg" alt="" width="344" height="262" data-eager>
       <span class="lockup-text"><strong>{SITE["name"]}</strong><span class="tag">Architects <i>|</i> Interior Designers <i>|</i> Project Managers</span></span>
     </a>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to night mode" data-cursor="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="tt-sun" cx="12" cy="12" r="4.2"/><path class="tt-rays" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/><path class="tt-moon" d="M19.5 14.2A7.6 7.6 0 0 1 9.8 4.5a7.6 7.6 0 1 0 9.7 9.7Z"/></svg></button>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode"><span class="tt-thumb" aria-hidden="true"></span><svg class="tt-ico tt-day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="tt-ico tt-night" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></button>
     <button class="menu-btn" type="button" data-menu-open aria-expanded="false" aria-controls="menu">Menu <i aria-hidden="true"></i></button>
   </div>
   <div class="mast-rule" aria-hidden="true"></div>
@@ -645,7 +706,7 @@ def masthead(current: str) -> str:
   <div class="wrap">
     <a class="mini-brand" href="index.html" tabindex="-1"><img src="assets/ds-logo.svg" alt="" width="344" height="262" data-eager><span><strong>{SITE["name"]}</strong><span>{SITE["tagline"]}</span></span></a>
     <ul class="mini-nav">{nav_links(current)}</ul>
-    <button class="theme-toggle" type="button" tabindex="-1" data-theme-toggle aria-pressed="false" aria-label="Switch to night mode" data-cursor="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="tt-sun" cx="12" cy="12" r="4.2"/><path class="tt-rays" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/><path class="tt-moon" d="M19.5 14.2A7.6 7.6 0 0 1 9.8 4.5a7.6 7.6 0 1 0 9.7 9.7Z"/></svg></button>
+    <button class="theme-toggle" type="button" tabindex="-1" data-theme-toggle aria-pressed="false" aria-label="Night mode"><span class="tt-thumb" aria-hidden="true"></span><svg class="tt-ico tt-day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="tt-ico tt-night" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></button>
     <button class="menu-btn mini-menu" type="button" data-menu-open tabindex="-1">Menu <i aria-hidden="true"></i></button>
   </div>
 </div>
@@ -691,7 +752,7 @@ LOADER = '''<div class="loader" aria-hidden="true">
 
 CHROME_TOP = '''<a class="skip-link" href="#main">Skip to content</a>
 <div class="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<div class="cursor" aria-hidden="true"><div class="cursor-ring"><i></i><i></i><i></i><i></i></div><div class="cursor-label"></div><div class="cursor-dot"></div><div class="cursor-coords"></div></div>'''
+<div class="cursor" aria-hidden="true"><div class="cursor-ring"><b><i></i><i></i><i></i><i></i></b></div><div class="cursor-dot"><i></i></div></div>'''
 
 
 def import_map() -> str:
@@ -699,7 +760,7 @@ def import_map() -> str:
     each other by relative path, so this is what keeps a redeploy from mixing new and
     cached files."""
     imports = {'three': './vendor/three.module.js', 'three/addons/': './vendor/addons/'}
-    for f in sorted([*(OUT / 'js' / '3d').glob('*.js'), OUT / 'js' / 'brief.js', OUT / 'js' / 'pdf.js']):
+    for f in sorted([*(OUT / 'js' / '3d').glob('*.js'), OUT / 'js' / 'brief.js', OUT / 'js' / 'brief3d.js', OUT / 'js' / 'pdf.js']):
         if f.exists():
             rel = f.relative_to(OUT).as_posix()
             imports[f'./{rel}'] = f'./{rel}?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}'
@@ -813,7 +874,7 @@ def render(meta: dict, body: str, rel: str) -> str:
 {CHROME_TOP}
 {loader}
 {masthead(meta.get("nav", ""))}
-<main id="main">
+<main id="main" tabindex="-1">
 {body.strip()}
 {next_sheet(meta.get("nav", ""), rel)}
 </main>

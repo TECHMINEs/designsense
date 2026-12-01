@@ -52,7 +52,7 @@ export function createViewer(root, mode = 'full') {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.localClippingEnabled = true;
   stage.prepend(renderer.domElement);
   renderer.domElement.setAttribute('aria-label', 'Interactive 3D model of the DS Concept House');
