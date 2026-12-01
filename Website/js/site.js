@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
 /* ---------------- Smooth scrolling ---------------- */
 function setupSmoothScroll() {
   if (reduceMotion || typeof window.Lenis === "undefined") return;
-  lenis = new Lenis({ duration: 1.35, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, wheelMultiplier: 1.0, touchMultiplier: 1.8 });
+  lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, wheelMultiplier: 1.0, touchMultiplier: 1.8 });
   if (hasGSAP) {
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
@@ -275,43 +275,55 @@ function setupMenu() {
 }
 
 /* ---------------- Drafting-crosshair cursor ---------------- */
-/* The crosshair sits exactly on the pointer; the bracket frame follows a touch behind and
-   opens out over anything clickable. No labels. Touch and pen input hide it. */
+/* The crosshair sits exactly on the pointer; the bracket frame follows on a short tether, so
+   the crosshair never drifts more than a few pixels inside it. Touch and pen input hide it. */
 function setupCursor() {
   const cursor = document.querySelector(".cursor");
   if (!cursor || !finePointer) { if (cursor) cursor.remove(); return; }
   document.documentElement.classList.add("has-cursor");
   const dot = cursor.querySelector(".cursor-dot");
   const ring = cursor.querySelector(".cursor-ring");
-  const follow = reduceMotion ? 1 : 0.24;
-  let x = -100, y = -100, rx = -100, ry = -100, running = false;
-  const place = (el, px, py) => { el.style.transform = `translate3d(${px}px, ${py}px, 0)`; };
-  const tick = () => {
-    rx += (x - rx) * follow; ry += (y - ry) * follow;
-    place(ring, rx, ry);
-    if (Math.abs(x - rx) + Math.abs(y - ry) > 0.2) requestAnimationFrame(tick);
-    else { rx = x; ry = y; place(ring, rx, ry); running = false; }
-  };
-  const interactive = "a, button, summary, label, select, [role=button], [tabindex]:not([tabindex='-1']), input[type=range], input[type=radio], input[type=checkbox], .x3d canvas";
-  const typing = "input:not([type=range]):not([type=radio]):not([type=checkbox]), textarea, [contenteditable]";
-  window.addEventListener("pointermove", (e) => {
-    if (e.pointerType && e.pointerType !== "mouse") { cursor.classList.remove("is-live"); return; }
-    x = e.clientX; y = e.clientY;
+  const TETHER = 3.5;          // furthest the crosshair may sit from the frame's centre, in px
+  const RATE = reduceMotion ? 1 : 0.42; // share of the gap closed per 60 Hz frame
+  let x = -100, y = -100, rx = -100, ry = -100, raf = 0, last = 0, live = false;
+  const place = (el, px, py) => { el.style.transform = `translate3d(${px}px,${py}px,0)`; };
+  const tick = (now) => {
+    const dt = last ? Math.min(64, now - last) : 16.7; last = now;
+    const k = 1 - Math.pow(1 - RATE, dt / 16.7);
+    rx += (x - rx) * k; ry += (y - ry) * k;
+    let dx = rx - x, dy = ry - y;
+    const d = Math.hypot(dx, dy);
+    if (d > TETHER) { rx = x + dx / d * TETHER; ry = y + dy / d * TETHER; }
     place(dot, x, y);
-    if (!cursor.classList.contains("is-live")) { rx = x; ry = y; place(ring, x, y); cursor.classList.add("is-live"); }
-    if (!running) { running = true; requestAnimationFrame(tick); }
+    place(ring, rx, ry);
+    if (d > 0.15) raf = requestAnimationFrame(tick);
+    else { rx = x; ry = y; place(ring, rx, ry); raf = 0; last = 0; }
+  };
+  const interactive = "a, button, summary, label, select, [role=button], [tabindex]:not([tabindex='-1']), input[type=range], input[type=radio], input[type=checkbox]";
+  const typing = "input:not([type=range]):not([type=radio]):not([type=checkbox]), textarea, [contenteditable]";
+  const dark = ".night, .cta-big, .menu, .lightbox, .hero3d, .x3d-modal";
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType && e.pointerType !== "mouse") { if (live) { live = false; cursor.classList.remove("is-live"); } return; }
+    x = e.clientX; y = e.clientY;
+    if (!live) { live = true; rx = x; ry = y; place(dot, x, y); place(ring, x, y); cursor.classList.add("is-live"); return; }
+    // the crosshair moves in the event itself, the frame on the next frame
+    place(dot, x, y);
+    if (!raf) raf = requestAnimationFrame(tick);
   }, { passive: true });
+  let lastEl = null;
   document.addEventListener("pointerover", (e) => {
     const el = e.target instanceof Element ? e.target : null;
-    if (!el) return;
-    cursor.classList.toggle("is-link", !!el.closest(interactive) && !el.closest(".x3d canvas"));
-    cursor.classList.toggle("is-hidden", !!el.closest(typing));
-    cursor.classList.toggle("on-dark", !!el.closest(".night, .cta-big, .menu, .lightbox, .hero3d, .x3d-modal"));
-  });
+    if (!el || el === lastEl) return;
+    lastEl = el;
+    const set = (c, on) => { if (cursor.classList.contains(c) !== on) cursor.classList.toggle(c, on); };
+    set("is-link", !!el.closest(interactive) && !el.closest(".x3d canvas"));
+    set("is-hidden", !!el.closest(typing));
+    set("on-dark", !!el.closest(dark));
+  }, { passive: true });
   window.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") cursor.classList.add("is-down"); }, { passive: true });
   window.addEventListener("pointerup", () => cursor.classList.remove("is-down"), { passive: true });
-  document.addEventListener("pointerleave", () => cursor.classList.remove("is-live"));
-  window.addEventListener("blur", () => cursor.classList.remove("is-live", "is-down"));
+  document.addEventListener("pointerleave", () => { live = false; cursor.classList.remove("is-live"); });
+  window.addEventListener("blur", () => { live = false; cursor.classList.remove("is-live", "is-down"); });
 }
 
 /* ---------------- Magnetic buttons ---------------- */
@@ -319,16 +331,19 @@ function setupMagnetic() {
   if (!finePointer || reduceMotion) return;
   document.querySelectorAll("[data-magnetic]").forEach((el) => {
     const strength = Number(el.dataset.magnetic) || 0.35;
+    let r = null;
+    // measured once on entry: measuring while the button is already pulled would make it chase itself
+    el.addEventListener("pointerenter", () => { el.style.transition = ""; el.style.transform = ""; r = el.getBoundingClientRect(); });
     el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
+      if (!r) r = el.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2);
       const dy = e.clientY - (r.top + r.height / 2);
       el.style.transform = `translate(${dx * strength}px, ${dy * strength}px)`;
     });
     el.addEventListener("pointerleave", () => {
       el.style.transition = "transform .6s cubic-bezier(.22,1,.36,1)";
-      el.style.transform = "";
-      setTimeout(() => (el.style.transition = ""), 600);
+      el.style.transform = ""; r = null;
+      setTimeout(() => { if (!r) el.style.transition = ""; }, 600);
     });
   });
 }
@@ -574,13 +589,15 @@ function setupDisciplines() {
 function setupTilt() {
   if (!finePointer || reduceMotion) return;
   document.querySelectorAll("[data-tilt]").forEach((card) => {
+    let r = null;
+    card.addEventListener("pointerenter", () => { r = card.getBoundingClientRect(); });
     card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
+      if (!r) r = card.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
       const py = (e.clientY - r.top) / r.height - 0.5;
       card.style.transform = `perspective(900px) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 9).toFixed(2)}deg) translateY(-4px)`;
     });
-    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+    card.addEventListener("pointerleave", () => { card.style.transform = ""; r = null; });
   });
 }
 
@@ -1050,7 +1067,8 @@ function setupMandala() {
   const cells = grid.querySelectorAll("button");
   const pick = (b) => {
     cells.forEach((c) => c.classList.toggle("on", c === b));
-    note.innerHTML = `<strong>${b.querySelector("strong").textContent} · ${b.querySelector(".mono").textContent}</strong><p>${b.dataset.note}</p>`;
+    const ico = b.querySelector(".vz-ico");
+    note.innerHTML = `${ico ? ico.outerHTML : ""}<div><strong>${b.querySelector("strong").textContent} · ${b.querySelector(".mono").textContent}</strong><p>${b.dataset.note}</p>${b.dataset.el ? `<span class="mn-el">${b.dataset.el}</span>` : ""}</div>`;
   };
   cells.forEach((b) => { b.addEventListener("click", () => pick(b)); b.addEventListener("pointerenter", () => pick(b)); b.addEventListener("focus", () => pick(b)); });
   pick(cells[2] || cells[0]);

@@ -66,7 +66,7 @@
 .x3d-sw i { width: 20px; height: 20px; background-size: cover; background-position: center; border: 1px solid rgba(0, 0, 0, .15); flex: none; }
 .x3d-sw span { font-size: .74rem; }
 .x3d-sw[aria-pressed="true"] { background: #fff !important; color: var(--x-ink) !important; box-shadow: inset 0 0 0 2px var(--x-plum); border-color: var(--x-plum) !important; }
-.x3d-card { min-height: 9rem; }
+.x3d-card { min-height: 0; }
 .x3d-card h4 { color: var(--x-ink); font: 500 1.2rem/1.15 var(--f-sans, sans-serif); letter-spacing: -.01em; text-transform: none; margin: .45rem 0 .4rem; }
 .x3d-card p { font-size: .86rem; line-height: 1.5; color: var(--x-muted); margin: 0 0 .7rem; }
 .x3d-link { font: 400 .78rem/1 var(--f-cond, "Oswald", sans-serif); letter-spacing: .16em; text-transform: uppercase; color: var(--x-plum); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .2rem; }
@@ -135,3 +135,8 @@ html[data-theme="dark"] .x3d-hot b { color: #121011; }
 html[data-theme="dark"] .x3d-hot span { background: rgba(24, 21, 22, .9); color: #ece7e3; }
 html[data-theme="dark"] .x3d-tip { color: #121011; }
 html[data-theme="dark"] .x3d-stage { background: radial-gradient(ellipse at 50% 35%, #2a2f33, #171a1d); }
+
+/* the main actions sit at the top of the panel, so fullscreen is one click away */
+.x3d-panel .x3d-top { padding-top: .9rem; padding-bottom: .9rem; }
+.x3d-panel footer { margin-top: auto; }
+.x3d-panel > * { flex-shrink: 0; }

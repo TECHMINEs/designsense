@@ -89,8 +89,8 @@ SECTORS = [
          line='Rooms that carry a clear sense of purpose and belonging.',
          intro='Total interiors for family homes: drawing rooms, family lounges, kitchens, bedrooms and puja rooms, usually with several options for each room so a family can compare and choose.',
          consider=['Space planning around how the family lives', 'False ceilings, lighting and wall panelling', 'Furniture, upholstery and soft furnishings', 'Marble, wooden flooring and tiles'],
-         images=[('classical-lobby-stair.jpg', 'Sachdeva Residence, New Delhi: the stair hall, completed'),
-                 ('clients/jain-2.jpg', 'Jain Residence, Najafgarh: the dining room, completed'),
+         images=[('classical-lobby-stair.jpg', 'Sachdeva Residence, New Delhi: the stair hall'),
+                 ('clients/jain-2.jpg', 'Jain Residence, Najafgarh: the dining room'),
                  ('interior-living-brass-1.jpg', 'Aggarwal Residence, Bhopal: drawing room with brass panels, 3D concept'),
                  ('drawing-room-jali.jpg', 'Private Residence, Faridabad: drawing room with a teak-framed arch, 3D concept')]),
     dict(slug='residential-architecture', no='02', name='Residential architecture', short='Architecture',
@@ -124,7 +124,7 @@ SECTORS = [
          intro='Towers, business parks, a cineplex, showrooms and restaurant interiors: commercial buildings that work for owners, tenants and visitors alike.',
          consider=['Commercial planning and frontage', 'Building design and elevations', 'Tenant and visitor circulation', 'Delivery coordination'],
          images=[('clients/business-park-1.jpg', 'Business Park, NH-2 Faridabad: aerial view, 3D concept'),
-                 ('expo-showroom-display-2.jpg', 'Showroom at India Expo Mart, Greater Noida: backlit shelving and walnut-finish panels, on completion')]),
+                 ('expo-showroom-display-2.jpg', 'Showroom at India Expo Mart, Greater Noida: backlit shelving and walnut-finish panels')]),
     dict(slug='hospitality', no='07', name='Hotels & resorts', short='Hotels',
          line='Memorable guest experiences grounded in practical operations.',
          intro='Hotels and resorts where every room can have its own character, without losing sight of how housekeeping, service and maintenance run day to day.',
@@ -142,7 +142,7 @@ SECTORS = [
          intro='Temples, ashrams, a mandir and exhibition stands: places built for gatherings, ceremony and display, where proportion and craft matter.',
          consider=['Visitor flow and gathering spaces', 'Proportion and traditional detail', 'Exhibition stands built to travel', 'Craft and material expression'],
          images=[('ashram-elevation-concept.jpg', 'Shri Siddh Gaufa, Sawai Dham Ashram, Agra: the sandstone gateway, 3D concept'),
-                 ('temple-elephant.jpg', 'Shri Lal Bawa Ji Maharaj Temple, Vrindavan: the carved elephant at the steps, completed')]),
+                 ('temple-elephant.jpg', 'Shri Lal Bawa Ji Maharaj Temple, Vrindavan: the carved elephant at the steps')]),
 ]
 
 ON_REQUEST = 'Project notes are available on request.'
@@ -170,7 +170,7 @@ PROJECTS = [
                  ('clients/jain-4.jpg', 'The front of the house'),
                  ('clients/jain-5.jpg', 'The garden and stone path'),
                  ('clients/jain-6.jpg', 'Entrance under a glass canopy'),
-                 ('aj-living-built.jpg', 'The family lounge, completed'),
+                 ('aj-living-built.jpg', 'The family lounge'),
                  ('aj-living-sliding-door.jpg', 'Sliding door from the lobby, mocha brown finish · 3D concept'),
                  ('aj-living-partition.jpg', 'Drawing and living room partition · 3D concept'),
                  ('aj-drawing-room-1.jpg', 'Drawing room · 3D concept'),
@@ -178,7 +178,7 @@ PROJECTS = [
                  ('aj-dining-concept.jpg', 'Dining table in Italian marble · 3D concept')]),
     dict(sector='residential-interiors', name='Yadav Residence', client='', place='Gurgaon', status='Completed',
          note='A walk-in wardrobe made by the studio, with bronze glass doors in slim frames and lit shelving behind.',
-         photos=[('wardrobe-glass-built.jpg', 'The wardrobe with bronze glass doors, installed')]),
+         photos=[('wardrobe-glass-built.jpg', 'The wardrobe with bronze glass doors')]),
     dict(sector='residential-interiors', name='Sachdeva Residence', client='Mr. Deepak Sachdeva', place='Greater Kailash I, New Delhi', status='Completed 2024',
          note='Interiors for a classical home: the stair hall under its dome, the spiral stair, the arched upper hall and the garden room, with the studio\'s 3D proposal for a new street elevation.',
          photos=[('classical-lobby-stair.jpg', 'The stair hall'),
@@ -198,7 +198,7 @@ PROJECTS = [
          note='A four-storey street elevation in dark stone, timber and glass, the front boundary concept, the cantilevered balconies on site and the roof terrace under a timber pergola.',
          photos=[('pitampura-elevation.jpg', 'Street elevation, night view · 3D concept'),
                  ('as-residence-elevation.jpg', 'Front boundary and gate · 3D concept'),
-                 ('pitampura-facade-built.jpg', 'Balconies and timber soffits, on site'),
+                 ('pitampura-facade-built.jpg', 'Balconies and timber soffits'),
                  ('terrace-pergola-1.jpg', 'Roof terrace with a timber pergola and stone cladding'),
                  ('terrace-pergola-2.jpg', 'Pergola on steel columns over the terrace deck')]),
     dict(sector='residential-architecture', name='Chauhan Residence', client='Mr. Anil Chauhan', place='Sector 52, Noida', status='Completed 2025',
@@ -282,11 +282,11 @@ PROJECTS = [
          brief='A two-storey office of 4,000 sq ft on the ground and first floors.',
          concept='Straight-line forms and wood tones, with a dash of turquoise to spread positivity. Lighting is focused on the work zones, and dramatically lit niches break up the plain walls.',
          note='The building has a tiled facade, arched windows and a blue composite-panel bay, followed inside by cabins, partitions and workstation bays, photographed from construction to fit-out.',
-         photos=[('commercial-building-facade.jpg', 'The completed facade'),
+         photos=[('commercial-building-facade.jpg', 'The facade'),
                  ('commercial-acp-detail.jpg', 'Composite-panel arch detail'),
-                 ('commercial-site-scaffolding.jpg', 'The building under construction'),
+                 ('commercial-site-scaffolding.jpg', 'The building in scaffolding'),
                  ('office-arched-windows-site.jpg', 'Arched windows in the open office, before fit-out'),
-                 ('office-partitions-site.jpg', 'Cabin partitions being installed'),
+                 ('office-partitions-site.jpg', 'Cabin partitions going in'),
                  ('office-workstations-1.jpg', 'Workstation bay with acoustic partitions'),
                  ('office-workstations-2.jpg', 'Open-plan workstations under a grid ceiling'),
                  ('office-cabin.jpg', 'A finished cabin with a timber-framed window')]),
@@ -437,8 +437,6 @@ def project_card(p: dict, show_sector: bool) -> str:
         meta.append(f'<span class="m-client"><b>Client</b>{e(p["client"])}</span>')
     if p.get('place'):
         meta.append(f'<span class="m-place"><b>Location</b>{e(p["place"])}</span>')
-    if p.get('status'):
-        meta.append(f'<span class="m-status"><b>Status</b><em class="st st-{skey}">{e(p["status"])}</em></span>')
     if show_sector:
         meta.append(f'<span class="m-sector"><b>Sector</b><a href="work/{s["slug"]}.html">{e(s["name"])}</a></span>')
     body = []
@@ -487,21 +485,12 @@ def block_projects(arg: str) -> str:
         chips = ['<button class="chip" type="button" data-pfilter="all" aria-pressed="true">All<span class="count">%d</span></button>' % len(PROJECTS)]
         for s in SECTORS:
             chips.append(f'<button class="chip" type="button" data-pfilter="{s["slug"]}" aria-pressed="false">{e(s["short"])}<span class="count">{len(s["projects"])}</span></button>')
-        counts = {}
-        for p in PROJECTS:
-            k = status_key(p.get('status', ''))
-            counts[k] = counts.get(k, 0) + 1
-        schips = ['<button class="chip" type="button" data-sfilter="all" aria-pressed="true">Any status</button>']
-        for k in ('completed', 'construction', 'design', 'other'):
-            if counts.get(k):
-                schips.append(f'<button class="chip" type="button" data-sfilter="{k}" aria-pressed="false"><i class="st-dot st-{k}" aria-hidden="true"></i>{STATUS_LABEL[k]}<span class="count">{counts[k]}</span></button>')
         mode = ('<div class="pmode" role="group" aria-label="Layout"><button type="button" data-pmode="grid" aria-pressed="true">'
                 '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.5h5v5h-5zM9.5 1.5h5v5h-5zM1.5 9.5h5v5h-5zM9.5 9.5h5v5h-5z" fill="none" stroke="currentColor"/></svg>Grid</button>'
                 '<button type="button" data-pmode="list" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13M1.5 8h13M1.5 13.5h13" fill="none" stroke="currentColor"/></svg>In full</button></div>')
         cards = ''.join(project_card(p, True) for p in PROJECTS)
         return (f'<div class="pfilters" role="group" aria-label="Filter projects by sector"><span class="pf-label mono">Sector</span>{"".join(chips)}</div>'
-                f'<div class="pfilters pfilters-2"><div class="pf-row" role="group" aria-label="Filter projects by status"><span class="pf-label mono">Status</span>{"".join(schips)}</div>{mode}</div>'
-                f'<p class="pf-shown mono" aria-live="polite"><b>{len(PROJECTS)}</b> projects shown</p>'
+                f'<div class="pf-bar"><p class="pf-shown mono" aria-live="polite"><b>{len(PROJECTS)}</b> projects shown</p>{mode}</div>'
                 f'<div class="pfeatures" data-pnotes data-mode="grid">{cards}</div>')
     s = SECTOR_BY_SLUG[arg]
     return f'<div class="pfeatures" data-mode="grid">{"".join(project_card(p, False) for p in s["projects"])}</div>'
@@ -529,7 +518,23 @@ def block_clients(_arg: str) -> str:
             f'<div class="marquee-track"><div class="marquee-group">{"".join(items)}</div></div></div>')
 
 
-BLOCKS = {'projects': block_projects, 'sectors': block_sectors, 'clients': block_clients, 'cta': lambda _a: CTA_DEFAULT,
+INTRO_INDEX = [('Homes', ['residential-architecture', 'housing']), ('Temples & ashrams', ['culture-expo']),
+               ('Hotels & resorts', ['hospitality']), ('Schools & colleges', ['institutional']),
+               ('Workplaces', ['workplaces', 'commercial'])]
+
+
+def block_introindex(_arg: str) -> str:
+    """Home: the sectors named in the opening statement, each with its project count."""
+    rows = []
+    for label, slugs in INTRO_INDEX:
+        n = sum(len(SECTOR_BY_SLUG[sl]['projects']) for sl in slugs)
+        rows.append(f'<li><a href="work/{slugs[0]}.html"><span class="ii-name">{e(label)}</span>'
+                    f'<span class="ii-n">{n:02d}</span>{ARROW}</a></li>')
+    return (f'<nav class="intro-index" aria-label="Sectors"><ol>{"".join(rows)}</ol>'
+            f'<a class="link-line" href="portfolio.html#sectors">All nine sectors {ARROW}</a></nav>')
+
+
+BLOCKS = {'projects': block_projects, 'sectors': block_sectors, 'clients': block_clients, 'introindex': block_introindex, 'cta': lambda _a: CTA_DEFAULT,
           'projectcount': lambda _a: str(len(PROJECTS))}
 
 

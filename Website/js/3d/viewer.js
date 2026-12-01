@@ -53,6 +53,9 @@ export function createViewer(root, mode = 'full') {
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // the sun is fixed to the world, so the shadow map is only redrawn when the scene changes, not every time the camera turns
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.localClippingEnabled = true;
   stage.prepend(renderer.domElement);
   renderer.domElement.setAttribute('aria-label', 'Interactive 3D model of the DS Concept House');
@@ -503,7 +506,7 @@ export function createViewer(root, mode = 'full') {
   const onFullscreenChange = () => { root.classList.toggle('x3d-fs', document.fullscreenElement === root); setTimeout(resize, 50); };
   document.addEventListener('fullscreenchange', onFullscreenChange);
 
-  function renderNow() { renderer.render(scene, activeCamera); placePins(); S.dirty = false; }
+  function renderNow() { if (S.dirty || S.shadowDirty) renderer.shadowMap.needsUpdate = true; S.shadowDirty = false; renderer.render(scene, activeCamera); placePins(); S.dirty = false; }
   let last = performance.now(), frames = 0, acc = 0; const stats = { fps: 0, ms: 0 };
   let raf = 0;
   function loop(now) {
@@ -516,9 +519,9 @@ export function createViewer(root, mode = 'full') {
       activeCamera.position.lerpVectors(tw.p0, tw.p1, k); controls.target.lerpVectors(tw.t0, tw.t1, k);
       if (tw.t >= 1) S.tween = null; animating = true;
     }
-    if (Math.abs(S.explode - S.explodeTarget) > 0.001) { S.explode += Math.sign(S.explodeTarget - S.explode) * Math.min(Math.abs(S.explodeTarget - S.explode), dt * (reduceMotion ? 99 : 1.1)); applyLevels(); animating = true; }
-    if (Math.abs(S.cut - S.cutTarget) > 0.001) { S.cut += Math.sign(S.cutTarget - S.cut) * Math.min(Math.abs(S.cutTarget - S.cut), dt * (reduceMotion ? 99 : 2.6)); applyLevels(); animating = true; }
-    if (hourAnim) { hourAnim.t = Math.min(1, hourAnim.t + dt / 1.6); setHour(lerp(hourAnim.from, hourAnim.to, ease(hourAnim.t))); syncHourInput(); if (hourAnim.t >= 1) hourAnim = null; animating = true; }
+    if (Math.abs(S.explode - S.explodeTarget) > 0.001) { S.explode += Math.sign(S.explodeTarget - S.explode) * Math.min(Math.abs(S.explodeTarget - S.explode), dt * (reduceMotion ? 99 : 1.1)); applyLevels(); animating = true; S.shadowDirty = true; }
+    if (Math.abs(S.cut - S.cutTarget) > 0.001) { S.cut += Math.sign(S.cutTarget - S.cut) * Math.min(Math.abs(S.cutTarget - S.cut), dt * (reduceMotion ? 99 : 2.6)); applyLevels(); animating = true; S.shadowDirty = true; }
+    if (hourAnim) { hourAnim.t = Math.min(1, hourAnim.t + dt / 1.6); setHour(lerp(hourAnim.from, hourAnim.to, ease(hourAnim.t))); syncHourInput(); if (hourAnim.t >= 1) hourAnim = null; animating = true; S.shadowDirty = true; }
     if (S.tour >= 0 && !reduceMotion) { S.tourTimer += dt; if (S.tourTimer > 7.5 && !S.tween) showStop(S.tour + 1); }
     if (controls.update()) animating = true;
     if (controls.autoRotate) animating = true;
@@ -611,6 +614,8 @@ function template(full) {
         <h3>The DS <em>Concept</em> House</h3>
         <p>An original three-level home in the studio's language: a Statuario frame, teak louvres, a stone-clad theatre, a pergola terrace and a floating stair.</p>
       </header>
+      <section class="x3d-top"><div class="x3d-grid3">${btn('data-x3d="reset"', 'Reset')}${btn('data-x3d="fullscreen"', 'Fullscreen')}${btn('data-x3d="snapshot"', 'Save view')}</div></section>
+      <section class="x3d-card" aria-live="polite"></section>
       <section><h4>Views</h4>
         <div class="x3d-grid3">${['corner', 'street', 'garden', 'aerial', 'plan', 'lobby'].map((p) => btn(`data-preset="${p}"`, PRESETS[p].label, p === 'corner')).join('')}</div>
         <button type="button" class="x3d-wide" data-x3d="tour" aria-pressed="false"><b aria-hidden="true">▶</b><span>Guided tour</span></button>
@@ -630,9 +635,7 @@ function template(full) {
       <section><h4>Materials</h4>
         ${MAT_UI.map(([kind, title, opts]) => `<div class="x3d-mats"><span>${title}</span><div>${opts.map(([val, label, sw], k) => swatch(kind, val, label, sw, k === 0)).join('')}</div></div>`).join('')}
       </section>
-      <section class="x3d-card" aria-live="polite"></section>
       <footer>
-        <div class="x3d-grid3">${btn('data-x3d="reset"', 'Reset')}${btn('data-x3d="fullscreen"', 'Fullscreen')}${btn('data-x3d="snapshot"', 'Save view')}</div>
         <p>An original concept model made for this website. It is not a client's property.</p>
       </footer>
     </aside>`;
