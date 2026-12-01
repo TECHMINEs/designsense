@@ -374,11 +374,16 @@ export function createViewer(root, mode = 'full') {
   const pinData = ROOMS.filter((r) => r[4] === 'room').map((r) => ({ id: r[0], name: r[1], group: r[2], pos: new THREE.Vector3((r[3][0] + r[3][3]) / 2, r[3][1] + 1.6, (r[3][2] + r[3][5]) / 2) }));
   // Six hotspots tell the house's story; the full label set is one toggle away.
   const HOTSPOTS = ['living', 'lobby', 'kitchen', 'master', 'theatre', 'terrace'];
+  // Isolate the room's floor (everything above lifts away), then look down into it.
   const flyToRoom = (o) => {
     if (!o) return;
+    const p = pinData.find((q) => q.id === o.userData.id);
+    if (p && S.floor !== p.group) setFloor(p.group);
     const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
-    const dir = activeCamera.position.clone().sub(controls.target).normalize();
-    flyTo(c.clone().add(dir.multiplyScalar(12)).toArray(), c.toArray(), 1.3);
+    const dir = activeCamera.position.clone().sub(controls.target).setY(0);
+    if (dir.lengthSq() < 1e-6) dir.set(1, 0, 1);
+    dir.normalize();
+    flyTo(c.clone().add(dir.multiplyScalar(10)).add(new THREE.Vector3(0, 11, 0)).toArray(), c.toArray(), 1.4);
   };
   function refreshPins() {
     if (S.labels) {
@@ -406,7 +411,8 @@ export function createViewer(root, mode = 'full') {
       v.copy(p.pos); v.y += g.position.y;
       const shown = isShown(proxies.find((x) => x.userData.id === p.id)) && g.visible;
       v.project(activeCamera);
-      const on = shown && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && p.pos.z <= cutPlane.constant + 2;
+      const sameFloor = !el.classList.contains('x3d-hot') || S.floor === 'all' || S.floor === p.group;
+      const on = shown && sameFloor && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && p.pos.z <= cutPlane.constant + 2;
       el.style.display = on ? '' : 'none';
       if (on) el.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h}px) ${el.classList.contains('x3d-hot') ? 'translate(-14px, -14px)' : 'translate(-50%, -100%)'}`;
     });

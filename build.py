@@ -159,7 +159,7 @@ PROJECTS = [
     dict(sector='residential-interiors', name='Gupta Residence', client='Mr. Vinod Gupta', place='Charmwood Village, Eros Garden'),
     dict(sector='residential-interiors', name='Kishore Residence', client='Mr. Jagat Kishore', place='Varanasi'),
     dict(sector='residential-interiors', name='Jain Residence', client='Mr. Neeraj Jain', place=''),
-    dict(sector='residential-interiors', name='Family apartment interiors', client='', place='',
+    dict(sector='residential-interiors', name='Family apartment interiors', client='', place='', status='Concepts, and one room completed',
          note='3D concepts for the drawing room, the partition between the drawing and living rooms, the media wall and the dining area, with the finished family lounge.',
          photos=[('aj-living-built.jpg', 'The family lounge, completed'),
                  ('aj-living-sliding-door.jpg', 'Sliding door from the lobby, mocha brown finish · 3D concept'),
@@ -168,13 +168,13 @@ PROJECTS = [
                  ('aj-drawing-room-2.jpg', 'Drawing room wall decor and furniture · 3D concept'),
                  ('aj-dining-concept.jpg', 'Dining table in Italian marble · 3D concept')]),
     # Residential architecture
-    dict(sector='residential-architecture', name='Private Residence', client='Private client', place='Faridabad, Haryana',
+    dict(sector='residential-architecture', name='Private Residence', client='Private client', place='Faridabad, Haryana', status='Designed 2020, revised 2022',
          brief='A family home on three levels with a lift, a double-height lobby, a home theatre, a jacuzzi bath, a puja room and gardens on two levels.',
          concept='White Statuario marble frames, Gold Teak HPL bands and full-height glass, drawn in full by the studio from the street elevation to the furniture in every room.',
          link=('work/private-residence.html', 'Read the case study')),
     dict(sector='residential-architecture', name='Pranav Farmhouse', client='', place='Gurgaon'),
     dict(sector='residential-architecture', name='Residential design', client='', place=''),
-    dict(sector='residential-architecture', name='Residence in Pitampura', client='', place='Pitampura, New Delhi',
+    dict(sector='residential-architecture', name='Residence in Pitampura', client='', place='Pitampura, New Delhi', status='Façade on site, terrace completed',
          note='A four-storey street elevation in dark stone, timber and glass, the front boundary concept, the cantilevered balconies on site and the roof terrace under a timber pergola.',
          photos=[('pitampura-elevation.jpg', 'Street elevation, night view · 3D concept'),
                  ('as-residence-elevation.jpg', 'Front boundary and gate · 3D concept'),
@@ -189,7 +189,7 @@ PROJECTS = [
     dict(sector='housing', name='Batra Residence', client='Mr. R.K. Batra', place='Sector 37, Faridabad'),
     dict(sector='housing', name='Residence in Coventry', client='Mr. Rakesh (Bobby)', place='Poppy Field Court, Coventry, UK'),
     dict(sector='housing', name='New elevation design', client='', place='Bhopal'),
-    dict(sector='housing', name='New elevation, Greater Kailash', client='', place='Greater Kailash, New Delhi',
+    dict(sector='housing', name='New elevation, Greater Kailash', client='', place='Greater Kailash, New Delhi', status='Proposal',
          note='A new elevation for an existing classical home, shown as the studio\'s 3D proposal alongside photographs of the house as surveyed: the street front, the stair hall and the arched rooms.',
          photos=[('classical-elevation-concept.jpg', 'The proposed elevation · 3D concept'),
                  ('classical-facade.jpg', 'The street front as surveyed'),
@@ -208,7 +208,7 @@ PROJECTS = [
          concept='From the entrance, a glass door gives a view of the whole showroom, and the full height of the room is used for display.'),
     dict(sector='retail-clinics', name="Dr Gangwani's Clinic", client='', place='Paschim Vihar, Delhi'),
     dict(sector='retail-clinics', name='Liberty Shoe Showroom', client='', place='Agra'),
-    dict(sector='retail-clinics', name='Arcade showroom fit-out', client='', place='',
+    dict(sector='retail-clinics', name='Arcade showroom fit-out', client='', place='', status='Completed',
          note='A shop fitted out inside a commercial arcade: glazed shopfronts, walnut-finish panels that open out into display shelving, backlit niches and a manager\'s cabin, shown before and after.',
          photos=[('expo-showroom-front.jpg', 'The finished showroom from the arcade'),
                  ('expo-showroom-display-2.jpg', 'Backlit shelving under a crystal pendant'),
@@ -220,7 +220,7 @@ PROJECTS = [
                  ('expo-corridor-1.jpg', 'The glazed shopfronts before fit-out'),
                  ('expo-corridor-2.jpg', 'Arcade frontage before fit-out'),
                  ('expo-corridor-vertical.jpg', 'Looking down the arcade')]),
-    dict(sector='retail-clinics', name='Cotton Leather Udyog shopfront', client='', place='',
+    dict(sector='retail-clinics', name='Cotton Leather Udyog shopfront', client='', place='', status='Drawings, and on site',
          note='Two options for a shop front, drawn with heights and materials: vertical blue fins over a timber-framed shopfront, or framed glazing with timber cladding. The last photograph shows the front during construction.',
          photos=[('cotton-leather-elevation-1.jpg', 'Front elevation, option one · drawing'),
                  ('cotton-leather-elevation-2.jpg', 'Front elevation, option two · drawing'),
@@ -247,7 +247,7 @@ PROJECTS = [
          concept='Straight-line forms and wood tones, with a dash of turquoise to spread positivity. Lighting is focused on the work zones, and dramatically lit niches break up the plain walls.'),
     dict(sector='workplaces', name='WHAI EXIM Pvt Ltd', client='', place='Sector 5, IMT Manesar, Gurgaon'),
     dict(sector='workplaces', name='Delhi Call Centre', client='', place='Pusa Road, New Delhi'),
-    dict(sector='workplaces', name='Office building, inside and out', client='', place='',
+    dict(sector='workplaces', name='Office building, inside and out', client='', place='', status='Completed',
          note='An office building with a tiled facade, arched windows and a blue composite-panel bay, followed inside by cabins, partitions and workstation bays, photographed from construction to fit-out.',
          photos=[('commercial-building-facade.jpg', 'The completed facade'),
                  ('commercial-acp-detail.jpg', 'Composite-panel arch detail'),
@@ -261,7 +261,7 @@ PROJECTS = [
     dict(sector='culture-expo', name='Shri Lal Bawa Ji Maharaj Temple', client='', place='Vrindavan'),
     dict(sector='culture-expo', name='Tilpat Sai Mandir', client='', place='Faridabad'),
     dict(sector='culture-expo', name='Ultimate mats exhibition stall', client='', place='Bangalore'),
-    dict(sector='culture-expo', name='Temple in carved sandstone', client='', place='',
+    dict(sector='culture-expo', name='Temple in carved sandstone', client='', place='', status='Completed',
          note='A completed temple in carved pink sandstone and white marble: sculpted niches and pillars, an elephant at the steps, a domed chhatri with jali screens, and a prayer hall with an inlaid marble medallion leading to the sanctum.',
          photos=[('temple-prayer-hall.jpg', 'The prayer hall and the sanctum'),
                  ('temple-chhatri-dome.jpg', 'Domed chhatri over carved jali screens'),
@@ -276,7 +276,7 @@ PROJECTS = [
                  ('temple-sanctum.jpg', 'The sanctum under carved marble arches'),
                  ('temple-hall-view.jpg', 'The hall towards the side doors'),
                  ('temple-hall-jali.jpg', 'Marble jali window in the hall')]),
-    dict(sector='culture-expo', name='Sawai Dham Ashram gateway', client='', place='Agra',
+    dict(sector='culture-expo', name='Sawai Dham Ashram gateway', client='', place='Agra', status='Proposal',
          note='A new gateway for an ashram campus: the studio\'s 3D side elevation of the carved sandstone frontage, with photographs of the existing gatehouse, courtyard, temple and entrance portal.',
          photos=[('ashram-elevation-concept.jpg', 'Side elevation of the proposed gateway · 3D concept'),
                  ('ashram-gatehouse.jpg', 'The existing gatehouse'),
@@ -346,6 +346,8 @@ def project_card(p: dict, show_sector: bool) -> str:
         meta.append(f'<span><b>Client</b>{e(p["client"])}</span>')
     if p.get('place'):
         meta.append(f'<span><b>Location</b>{e(p["place"])}</span>')
+    if p.get('status'):
+        meta.append(f'<span><b>Status</b>{e(p["status"])}</span>')
     if show_sector:
         meta.append(f'<span><b>Sector</b><a href="work/{s["slug"]}.html">{e(s["name"])}</a></span>')
     body = []
@@ -595,6 +597,7 @@ def head(meta: dict, has_x3d: bool) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{{if(localStorage.getItem("ds-theme")==="dark")document.documentElement.dataset.theme="dark"}}catch(e){{}}</script>
+{import_map()}
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#7a2e5c">
@@ -687,13 +690,24 @@ CHROME_TOP = '''<a class="skip-link" href="#main">Skip to content</a>
 <div class="cursor" aria-hidden="true"><div class="cursor-ring"><i></i><i></i><i></i><i></i></div><div class="cursor-label"></div><div class="cursor-dot"></div><div class="cursor-coords"></div></div>'''
 
 
+def import_map() -> str:
+    """Three.js, plus every site module mapped to a content-hashed URL. Modules import
+    each other by relative path, so this is what keeps a redeploy from mixing new and
+    cached files."""
+    imports = {'three': './vendor/three.module.js', 'three/addons/': './vendor/addons/'}
+    for f in sorted([*(OUT / 'js' / '3d').glob('*.js'), OUT / 'js' / 'brief.js', OUT / 'js' / 'pdf.js']):
+        if f.exists():
+            rel = f.relative_to(OUT).as_posix()
+            imports[f'./{rel}'] = f'./{rel}?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}'
+    return f'<script type="importmap">{json.dumps({"imports": imports}, separators=(",", ":"))}</script>'
+
+
 def scripts(has_x3d: bool) -> str:
     out = ['<script src="vendor/gsap.min.js" defer></script>',
            '<script src="vendor/ScrollTrigger.min.js" defer></script>',
            '<script src="vendor/lenis.min.js" defer></script>',
            '<script src="js/site.js" defer></script>']
     if has_x3d:
-        out.append('<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>')
         out.append('<script type="module" src="js/3d/app.js"></script>')
     return '\n'.join(out)
 
@@ -768,7 +782,7 @@ def rewrite_paths(html: str, depth: int) -> str:
     pattern = r'\b(' + '|'.join(re.escape(a) for a in URL_ATTRS) + r')="([^"]*)"'
     html = re.sub(pattern, fix_attr, html)
     # the import map points into vendor/
-    html = html.replace('"./vendor/', f'"{prefix}vendor/')
+    html = html.replace('"./vendor/', f'"{prefix}vendor/').replace('"./js/', f'"{prefix}js/')
     return html
 
 
