@@ -1871,3 +1871,28 @@ html[data-theme="dark"] .pin-actions a:first-child { color: #121011; }
 /* accent words in dark sections: the deep plum is too dim on near-black in day mode */
 .night h1 em, .night h2 em, .night .h2 em, .night h3 em, .night .display em, .night blockquote em { color: var(--plum-300); }
 html[data-theme="dark"] .night h1 em, html[data-theme="dark"] .night h2 em, html[data-theme="dark"] .night .h2 em, html[data-theme="dark"] .night h3 em, html[data-theme="dark"] .night .display em, html[data-theme="dark"] .night blockquote em { color: var(--plum); }
+
+/* Brief builder: the room editor floats over the plan the moment a room is selected */
+.bb-stage .bb-inspector { position: absolute; top: .9rem; right: .9rem; z-index: 7; width: min(360px, calc(100% - 1.8rem)); padding: 1rem 1.1rem 1.05rem; border: 1px solid var(--plum); background: var(--sheet); box-shadow: 0 18px 40px -18px rgba(0,0,0,.45); }
+.bb-stage .bb-inspector[hidden] { display: none; }
+.bb-stage .bb-inspector .bb-ihead { padding-right: 1.6rem; }
+.bb-iclose { position: absolute; top: .45rem; right: .5rem; width: 30px; height: 30px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); font-size: 1.35rem; line-height: 1; cursor: pointer; }
+.bb-iclose:hover { color: var(--ink); }
+.bb-hint { margin: -.3rem 0 0; font-size: .84rem; color: var(--muted); }
+html[data-theme="dark"] .bb-stage .bb-inspector { background: #1b1819; box-shadow: 0 18px 40px -18px rgba(0,0,0,.8); }
+html[data-theme="dark"] .bb-dims input, html[data-theme="dark"] .bb-move select { background: #121011; color: #ece7e3; border-color: rgba(236,231,227,.24); }
+@media (max-width: 600px) { .bb-stage .bb-inspector { top: auto; bottom: .6rem; right: .6rem; width: calc(100% - 1.2rem); padding: .85rem .9rem; } .bb-dims input { width: 4.4rem; } }
+
+/* Full screen: the whole workspace (floor tabs, views, stage), with a fill-the-window fallback */
+.bb-icon .fs-out { display: none; }
+.bb-icon[aria-pressed="true"] .fs-in { display: none; }
+.bb-icon[aria-pressed="true"] .fs-out { display: inline; }
+.bb-studio:fullscreen { position: static; display: flex; flex-direction: column; gap: .8rem; padding: 1rem; background: var(--paper); overflow: auto; }
+.bb-studio:-webkit-full-screen { position: static; display: flex; flex-direction: column; gap: .8rem; padding: 1rem; background: var(--paper); overflow: auto; width: 100%; height: 100%; }
+.bb-studio.is-max { position: fixed; inset: 0; top: 0; z-index: 3000; display: flex; flex-direction: column; gap: .8rem; padding: 1rem; background: var(--paper); overflow: auto; }
+.bb-studio.is-full .bb-stage { flex: 1 1 auto; aspect-ratio: auto; min-height: 60vh; }
+.bb-studio.is-full .bb-stats, .bb-studio.is-full .bb-issues, .bb-studio.is-full .bb-legend { display: none; }
+html.bb-maxed, html.bb-maxed body { overflow: hidden; }
+/* notices stay clear of the room card while it is open */
+.bb-stage:has(.bb-inspector:not([hidden])) .bb-toast { right: calc(min(360px, 100% - 1.8rem) + 1.8rem); }
+@media (max-width: 600px) { .bb-stage:has(.bb-inspector:not([hidden])) .bb-toast { right: 1rem; } }

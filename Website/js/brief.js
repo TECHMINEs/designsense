@@ -666,7 +666,7 @@ function init() {
   const ui = {
     tabs: $(".bb-tabs"), palette: $(".bb-palette"), plan: $(".bb-plan"), iso: $(".bb-iso"), stage: $(".bb-stage"),
     issues: $(".bb-issues"), inspector: $(".bb-inspector"), stats: $(".bb-stats"), toast: $(".bb-toast"),
-    floorName: root.querySelectorAll("[data-bb-floor]"), legend: $(".bb-legend"), tray: $(".bb-tray")
+    floorName: root.querySelectorAll("[data-bb-floor]"), legend: $(".bb-legend"), tray: $(".bb-tray"), hint: $(".bb-hint"), studio: $(".bb-studio")
   };
 
   const blank = {
@@ -823,6 +823,34 @@ function init() {
   root.querySelector("[data-bb=arrange]").addEventListener("click", actions.arrange);
   root.querySelector("[data-bb=clear]").addEventListener("click", actions.clearFloor);
   root.querySelector("[data-bb=undo]").addEventListener("click", () => store.undo());
+  const fullBtn = root.querySelector("[data-bb=full]");
+  if (fullBtn && ui.studio) {
+    const native = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const isFull = () => native() === ui.studio || ui.studio.classList.contains("is-max");
+    const sync = () => {
+      const on = isFull();
+      fullBtn.setAttribute("aria-pressed", String(on));
+      fullBtn.setAttribute("aria-label", on ? "Leave full screen" : "Full screen");
+      fullBtn.title = on ? "Leave full screen" : "Full screen";
+      ui.studio.classList.toggle("is-full", on);
+      document.documentElement.classList.toggle("bb-maxed", ui.studio.classList.contains("is-max"));
+      window.dispatchEvent(new Event("resize"));
+    };
+    const exit = () => {
+      if (native()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      ui.studio.classList.remove("is-max"); sync();
+    };
+    fullBtn.addEventListener("click", () => {
+      if (isFull()) { exit(); return; }
+      const req = ui.studio.requestFullscreen || ui.studio.webkitRequestFullscreen;
+      const fallback = () => { ui.studio.classList.add("is-max"); sync(); };
+      if (!req) { fallback(); return; }
+      try { const r = req.call(ui.studio); if (r && typeof r.catch === "function") r.catch(fallback); } catch (err) { fallback(); }
+    });
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("webkitfullscreenchange", sync);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ui.studio.classList.contains("is-max")) exit(); });
+  }
   root.querySelector("[data-bb=redo]").addEventListener("click", () => store.redo());
   root.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => store.set((s) => ({ ...s, view: b.dataset.view }), { record: false })));
   root.querySelector("[data-bb=pdf]").addEventListener("click", () => exportPDF(store.get(), form));
@@ -1046,8 +1074,11 @@ function init() {
       ui.inspector.innerHTML = `<div class="bb-ihead"><i style="background:${z.fill};border-color:${z.edge}"></i><div><strong>${esc(def.label)}</strong><span>${z.label}${parent ? ` · serves the ${ROOMS[parent.type].label.toLowerCase()}` : ""}</span></div></div>
         <div class="bb-dims"><label>Width<input type="number" min="4" max="40" step="1" value="${sel.w}" data-dim="w"><em>ft</em></label><span>×</span><label>Depth<input type="number" min="4" max="40" step="1" value="${sel.d}" data-dim="d"><em>ft</em></label><output>${fmt(area(sel))} sq ft</output></div>
         <div class="bb-iacts"><button type="button" class="chip" data-act="rotate">Rotate</button>${targets.length ? `<label class="bb-move">Move to<select data-act="move"><option value="">floor…</option>${targets.map((t) => `<option value="${t.id}">${t.name}</option>`).join("")}</select></label>` : ""}<button type="button" class="chip bb-del" data-act="remove">Remove</button></div>
-        <p class="bb-ihint">Drag it on the plan, or nudge it with the arrow keys.</p>`;
+        <button type="button" class="bb-iclose" data-act="close" aria-label="Close the room editor">×</button>`;
       ui.inspector.classList.add("on");
+      ui.inspector.hidden = false;
+      if (ui.hint) ui.hint.textContent = "Drag the room on the plan, or nudge it with the arrow keys. Change its size in the card.";
+      ui.inspector.querySelector("[data-act=close]").addEventListener("click", () => store.set((cur) => ({ ...cur, selected: null }), { record: false }));
       ui.inspector.querySelectorAll("[data-dim]").forEach((inp) => inp.addEventListener("change", () => {
         const w = Math.max(4, Math.min(40, Math.round(Number(ui.inspector.querySelector("[data-dim=w]").value) || sel.w)));
         const d = Math.max(4, Math.min(40, Math.round(Number(ui.inspector.querySelector("[data-dim=d]").value) || sel.d)));
@@ -1058,7 +1089,9 @@ function init() {
       ui.inspector.querySelector("[data-act=move]")?.addEventListener("change", (e) => { if (e.target.value) actions.moveToFloor(sel.id, e.target.value); });
     } else {
       ui.inspector.classList.remove("on");
-      ui.inspector.innerHTML = `<p class="bb-ihint">Select a room to size it, rotate it or move it to another floor. Add rooms from the list; each one finds its zone on the ${esc(f.name.toLowerCase())} floor.</p>`;
+      ui.inspector.hidden = true;
+      ui.inspector.innerHTML = "";
+      if (ui.hint) ui.hint.textContent = `Click a room to size it, rotate it or move it to another floor. Add rooms from the list; each one finds its zone on the ${f.name.toLowerCase()} floor.`;
     }
 
     // issues

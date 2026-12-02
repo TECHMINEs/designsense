@@ -468,7 +468,16 @@ export function createViewer(root, mode = 'full') {
     preset('corner'); select(null);
     root.querySelector('[data-x3d=explode]')?.setAttribute('aria-pressed', 'false');
   });
-  on('[data-x3d=fullscreen]', 'click', () => { document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.(); });
+  // full screen with Safari's prefixed API, and a fill-the-window fallback where element full screen is missing (iPhone)
+  const fsNative = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fsExit = () => { if (fsNative()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); root.classList.remove('x3d-max'); onFullscreenChange(); };
+  on('[data-x3d=fullscreen]', 'click', () => {
+    if (fsNative() === root || root.classList.contains('x3d-max')) { fsExit(); return; }
+    const req = root.requestFullscreen || root.webkitRequestFullscreen;
+    const fallback = () => { root.classList.add('x3d-max'); onFullscreenChange(); };
+    if (!req) { fallback(); return; }
+    try { const r = req.call(root); if (r && typeof r.catch === 'function') r.catch(fallback); } catch (err) { fallback(); }
+  });
   on('[data-x3d=snapshot]', 'click', () => {
     renderNow();
     exportCanvasToPDF(renderer.domElement, 'ds-concept-house.pdf');
@@ -509,8 +518,17 @@ export function createViewer(root, mode = 'full') {
   const ro = new ResizeObserver(resize); ro.observe(stage);
   const io = new IntersectionObserver(([en]) => { S.visible = en.isIntersecting; if (S.visible) invalidate(); }, { rootMargin: '100px' });
   io.observe(root);
-  const onFullscreenChange = () => { root.classList.toggle('x3d-fs', document.fullscreenElement === root); setTimeout(resize, 50); };
+  function onFullscreenChange() {
+    const on = (document.fullscreenElement || document.webkitFullscreenElement) === root || root.classList.contains('x3d-max');
+    root.classList.toggle('x3d-fs', on);
+    document.documentElement.classList.toggle('x3d-maxed', root.classList.contains('x3d-max'));
+    root.querySelectorAll('[data-x3d=fullscreen]').forEach((b) => { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Exit full screen' : 'Fullscreen'; });
+    setTimeout(resize, 50);
+  }
+  const onFsKey = (e) => { if (e.key === 'Escape' && root.classList.contains('x3d-max')) fsExit(); };
   document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+  document.addEventListener('keydown', onFsKey);
 
   function renderNow() { if (S.dirty || S.shadowDirty) renderer.shadowMap.needsUpdate = true; S.shadowDirty = false; renderer.render(scene, activeCamera); placePins(); S.dirty = false; }
   let last = performance.now(), frames = 0, acc = 0; const stats = { fps: 0, ms: 0 };
@@ -589,6 +607,8 @@ export function createViewer(root, mode = 'full') {
       cancelAnimationFrame(raf);
       ro.disconnect(); io.disconnect(); themeObs.disconnect();
       document.removeEventListener('fullscreenchange', onFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
+      document.removeEventListener('keydown', onFsKey);
       controls.dispose();
       if (scene.environment) scene.environment.dispose();
       scene.traverse((o) => {

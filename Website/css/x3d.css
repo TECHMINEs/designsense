@@ -137,3 +137,7 @@ html[data-theme="dark"] .x3d-stage { background: radial-gradient(ellipse at 50% 
 /* the main actions sit at the top of the panel, so fullscreen is one click away */
 .x3d-panel .x3d-top { padding-top: .9rem; padding-bottom: .9rem; }
 .x3d-panel > * { flex-shrink: 0; }
+
+/* fill-the-window fallback for full screen */
+.x3d.x3d-max { position: fixed !important; inset: 0; z-index: 3000; width: 100vw; height: 100vh; height: 100dvh; max-width: none; margin: 0; }
+html.x3d-maxed, html.x3d-maxed body { overflow: hidden; }
