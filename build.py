@@ -46,7 +46,17 @@ SITE = {
     'phone_href': 'tel:+911294199722',
     'email': 'info@designsense.co.in',
     'address': ['D.S. Towers, 1st Floor', '11/7 Mile Stone, Delhi–Mathura Road', 'Faridabad 121003, Haryana, India'],
+    # the parent company's own website: linked from the banner, the menu, the footer and the Studio page
+    'parent': 'https://techmines.github.io/dsdoors/',
 }
+
+OUTLINK = '<svg class="out" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
+
+
+def parent_link(cls: str, top: str = 'Our parent company') -> str:
+    return (f'<a class="sister {cls}" href="{SITE["parent"]}" data-sister>'
+            f'<img class="sis-logo" src="assets/dsdoors-mark.svg" alt="" width="100" height="100">'
+            f'<span><small>{top}</small><strong>D.S. Doors India Ltd.</strong></span>{OUTLINK}</a>')
 
 NAV = [
     ('index', 'Home', 'index.html'),
@@ -743,6 +753,7 @@ def masthead(current: str) -> str:
       <span class="lockup-text"><strong>{SITE["name"]}</strong><span class="tag">Architects <i>|</i> Interior Designers <i>|</i> Project Managers</span></span>
     </a>
     <div class="theme-toggle" role="group" aria-label="Theme"><span class="tt-thumb" aria-hidden="true"></span><button type="button" data-theme-set="light" aria-pressed="false" aria-label="Day" title="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button><button type="button" data-theme-set="system" aria-pressed="true" aria-label="Match my device" title="Match my device"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path class="fill" d="M12 4.5a7.5 7.5 0 0 1 0 15Z"/></svg></button><button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Night" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></button></div>
+    {parent_link("sister-mast")}
     <button class="menu-btn" type="button" data-menu-open aria-expanded="false" aria-controls="menu">Menu <i aria-hidden="true"></i></button>
   </div>
   <div class="mast-rule" aria-hidden="true"></div>
@@ -759,7 +770,7 @@ def masthead(current: str) -> str:
 <div class="menu" id="menu" aria-hidden="true" role="dialog" aria-label="Site menu">
   <div class="menu-head"><img src="assets/ds-logo-light.svg" alt="" width="344" height="262"><button class="menu-close" type="button" aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1l16 16M17 1L1 17" stroke="currentColor" stroke-width="1.4"/></svg></button></div>
   <ol>{menu_items(current)}</ol>
-  <div class="menu-foot"><a href="{SITE["phone_href"]}">{SITE["phone"]}</a><a href="mailto:{SITE["email"]}">{SITE["email"]}</a><span>{SITE["address"][0]}, Faridabad</span></div>
+  <div class="menu-foot">{parent_link("sister-menu")}<a href="{SITE["phone_href"]}">{SITE["phone"]}</a><a href="mailto:{SITE["email"]}">{SITE["email"]}</a><span>{SITE["address"][0]}, Faridabad</span></div>
 </div>'''
 
 
@@ -774,6 +785,7 @@ def footer(meta: dict) -> str:
       <div class="tb-cell tb-brand">
         <img class="tb-logo" src="assets/ds-logo.svg" alt="D.S. Design Sense" width="344" height="262">
         <p>Architecture, total interior design and project management since 2001. Part of D.S. Doors India Limited.</p>
+        {parent_link("sister-foot", "Doors, kitchens & furniture")}
       </div>
       <div class="tb-cell"><span class="tb-k">Studio</span><div class="tb-v">{"<br>".join(SITE["address"])}</div></div>
       <div class="tb-cell"><span class="tb-k">Contact</span><div class="tb-v"><a href="{SITE["phone_href"]}">{SITE["phone"]}</a><br><a href="mailto:{SITE["email"]}">{SITE["email"]}</a><br><span class="tb-small">Visits by appointment</span></div></div>

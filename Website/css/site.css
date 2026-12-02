@@ -1896,3 +1896,24 @@ html.bb-maxed, html.bb-maxed body { overflow: hidden; }
 /* notices stay clear of the room card while it is open */
 .bb-stage:has(.bb-inspector:not([hidden])) .bb-toast { right: calc(min(360px, 100% - 1.8rem) + 1.8rem); }
 @media (max-width: 600px) { .bb-stage:has(.bb-inspector:not([hidden])) .bb-toast { right: 1rem; } }
+
+/* ---------- Link to the parent company's site (banner, menu, footer) ---------- */
+.sister { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; color: inherit; }
+.sis-logo { width: 30px; height: 30px; flex: none; border-radius: 5px; }
+.sister span { display: grid; line-height: 1.15; }
+.sister small { font-family: var(--f-cond); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: #625e5c; }
+.sister strong { font-weight: 500; font-size: .92rem; }
+.sister .out { width: 11px; height: 11px; flex: none; transition: transform .35s var(--ease); }
+.sister:hover .out { transform: translate(2px, -2px); }
+.sister-mast { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); z-index: 3; padding: .4rem .85rem .4rem .45rem; border: 1px solid rgba(28,26,27,.22); border-radius: 999px; background: rgba(255,255,255,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #1c1a1b; transition: background-color .3s, border-color .3s; }
+.sister-mast:hover { background: rgba(255,255,255,.7); border-color: rgba(28,26,27,.45); }
+html[data-theme="dark"] .sister-mast { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.22); color: #ece7e3; }
+html[data-theme="dark"] .sister-mast small { color: #a59d98; }
+.sister-menu { justify-self: start; padding: .7rem .95rem; border: 1px solid rgba(255,255,255,.18); margin-bottom: .7rem; color: #fff; }
+.sister-menu small { color: #a59d98; }
+.sister-foot { padding: .65rem .9rem .65rem .6rem; border: 1px solid var(--line-strong); color: var(--ink); }
+.sister-foot small { color: var(--muted); }
+.sister-foot:hover { border-color: var(--plum); }
+.link-row { display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; }
+@media (max-width: 1180px) { .sister-mast small { display: none; } }
+@media (max-width: 1040px) { .sister-mast { display: none; } }

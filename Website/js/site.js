@@ -161,6 +161,7 @@ function setupPageTransitions() {
   }
 
   const internal = (a) => {
+    if (a.hasAttribute("data-sister")) return null; // the parent company's site has its own transition
     const u = new URL(a.href, location.href);
     const samePageHash = u.pathname === location.pathname && u.hash;
     return u.origin === location.origin && /\.html$|\/$/.test(u.pathname) && !a.hasAttribute("download") && a.target !== "_blank" && !samePageHash ? u : null;
