@@ -1,0 +1,17 @@
+# kept locally, not published
+Submission/
+Source material/
+.DS_Store
+__pycache__/
+src/banned.txt
+
+# raw photographs (client names in filenames and on images); the site uses the cleaned copies in Website/assets/images
+Fotos/
+
+*.zip
+Thumbs.db
+.env*
+node_modules/
+*.log
+*.bak
+*-copy.*
