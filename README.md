@@ -74,7 +74,7 @@ Home only, on the first visit of a browser session. Everything is in `build.py`.
 - `LOADER_SHOW` decides in the head whether to show it: it is skipped for reduced motion and for later visits (`ds-intro` in session storage).
 - `LOADER_JS` runs straight after the markup. It waits for the logo to finish drawing, the page to be parsed, and the hero picture to decode (fonts on desktop), or for `window.load` if that comes first. It then lifts and fades, and on `transitionend` is set to `display: none` and `aria-hidden="true"`. No timer hides it.
 - `site.js` waits for `window.dsIntro` before starting the page's own animations.
-- The 3D house starts by itself after `window.load`.
+- The 3D house starts by itself after `window.load` and the loader.
 
 ## Deploy
 

@@ -37,7 +37,8 @@ function init() {
   els.forEach((el) => io.observe(el));
 }
 
-const begin = () => (window.requestIdleCallback ? requestIdleCallback(init, { timeout: 1200 }) : setTimeout(init, 200));
+const idle = () => (window.requestIdleCallback ? requestIdleCallback(init, { timeout: 1200 }) : setTimeout(init, 200));
+const begin = () => Promise.resolve(window.dsIntro).then(idle);
 if (!document.querySelector('[data-x3d="hero"]')) init();
 else if (document.readyState === 'complete') begin();
 else addEventListener('load', begin, { once: true });
