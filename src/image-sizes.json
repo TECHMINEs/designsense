@@ -94,6 +94,7 @@
   "assets/images/portfolio/working-plan-ground.jpg": [0,24,16]
  },
  "services.html": {
+  "assets/images/portfolio/wardrobe-low-unit.jpg": [92,80,38],
   "assets/images/portfolio/classical-elevation-concept.jpg": [96,97,89],
   "assets/images/portfolio/clients/bhopal-1.jpg": [92,92,69],
   "assets/images/portfolio/clients/jain-2.jpg": [100,111,32],
@@ -110,6 +111,10 @@
   "assets/images/portfolio/wardrobe-lit-storage.jpg": [37,39,18]
  },
  "speciality.html": {
+  "assets/images/portfolio/ceiling-dome.jpg": [44,22,23],
+  "assets/images/portfolio/leaf-wall.jpg": [44,22,23],
+  "assets/images/portfolio/leaf-wall-detail.jpg": [44,22,23],
+  "assets/images/portfolio/marble-panelling.jpg": [44,22,23],
   "assets/images/portfolio/clients/jain-7.jpg": [92,92,44],
   "assets/images/portfolio/kitchen-concept.jpg": [91,92,93],
   "assets/images/materials/mat-brass-sq.jpg": [22,22,11],

@@ -965,6 +965,8 @@ a.work-card:is(:hover, :focus-visible) > .img-frame img { transform: none; }
 .service-photos { margin-top: 1.5rem; }
 .service-photos img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: var(--paper-2); }
 #joinery .service-photos img { aspect-ratio: 2 / 3; }
+.service-photos .wide { grid-column: 1 / -1; }
+#joinery .service-photos .wide img { aspect-ratio: 3 / 2; object-fit: cover; }
 .service-photos .caption { margin-top: .55rem; }
 .gallery-filters { margin-bottom: 2rem; }
 .explore-stage .x3d-full { box-shadow: 0 40px 80px -60px rgba(28,26,27,.6); }
