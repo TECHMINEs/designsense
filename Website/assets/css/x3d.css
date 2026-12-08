@@ -1,6 +1,10 @@
 .x3d { --x-plum: var(--plum, #7a2e5c); --x-plum3: var(--plum-300, #c48fb0); --x-ink: var(--ink, #1c1a1b); --x-muted: var(--muted, #625e5c); --x-sheet: var(--sheet, #f8f7f5); --x-line: rgba(28, 26, 27, .14); position: relative; font-family: var(--f-sans, "Jost", sans-serif); color: var(--x-ink); }
 .x3d-k { font-family: var(--f-mono, "DM Mono", monospace); font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--x-muted); }
 
+/* holds the model's space before it loads, so the page below does not jump */
+.x3d[data-x3d="full"]:not(.x3d-full, .x3d-fallback) { height: min(88svh, 900px); min-height: 620px; background: var(--x-sheet); }
+@media (max-width: 991.98px) { .x3d[data-x3d="full"]:not(.x3d-full, .x3d-fallback) { height: auto; min-height: 120svh; } }
+@media (scripting: none) { .x3d[data-x3d="full"] { display: none; } }
 .x3d-full { display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: min(88svh, 900px); min-height: 620px; border: 1px solid var(--x-line); background: var(--x-sheet); }
 .x3d-hero { height: 100%; min-height: 360px; }
 .x3d-stage { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #e9eef0, #cfd9dc); min-height: 0; }
